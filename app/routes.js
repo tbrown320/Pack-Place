@@ -21,10 +21,20 @@ module.exports = function (app, passport, db) {
         totalValue += c.pricePaid
       });
 
+      // top 5 cards in collection sorted by price paid, for 
+      //slice before sorting so whole list isn't reordered but our copy is
+      let cardsCopy = cards.slice()
+      //sort by the highest price paid
+      //if b is more expensive than a, then b ends up going first
+      cardsCopy.sort(function (a, b) {
+        return (b.pricePaid || 0) - (a.pricePaid || 0)
+      })
+      let topCards = cardsCopy.slice(0, 5)
       res.render('profile.ejs', {
         user: req.user,
         cards: cards,
-        totalValue: totalValue
+        totalValue: totalValue,
+        topCards: topCards
       })
     })
   });

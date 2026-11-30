@@ -29,7 +29,30 @@
       <a href="/logout" class="btn btn-default btn-sm">Logout</a>
     </div>
     <section id="ticketer">
-      <p>Tickers of highest prices cards here</p>
+      <!-- <p>Tickers of highest prices cards here</p> -->
+      <% if (topCards.length> 0) { %>
+        <div class='ticker-track'>
+          <!-- loop through twice for effect on the page -->
+          <% for (let i=0; i < topCards.length; i++) { %>
+            <div class="ticker-card">
+              <span class="ticker-player">
+                <%= topCards[i].player %>
+              </span> · <%= topCards[i].year %>
+                <%= topCards[i].company %> · <span class="ticker-price">$<%= topCards[i].pricePaid %></span>
+            </div>
+            <% } %>
+              <% for (let i=0; i < topCards.length; i++) { %>
+                <div class="ticker-card">
+                  <span class="ticker-player">
+                    <%= topCards[i].player %>
+                  </span> · <%= topCards[i].year %>
+                    <%= topCards[i].company %> · <span class="ticker-price">$<%= topCards[i].pricePaid %></span>
+                </div>
+                <% } %>
+        </div>
+        <% } else { %>
+          <p>Add a card to start your ticker.</p>
+          <% } %>
     </section>
 
     <div class="row">

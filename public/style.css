@@ -375,3 +375,54 @@ spotlight takes most of the screen */
     transform: translate(-50%, -50%) scale(1.15);
   }
 }
+
+/* ticker: the track scrolls from right to left, like a stock ticker */
+#ticketer {
+  overflow: hidden;
+  background: #1a2f24;
+  color: #b8c4b9;
+}
+
+/* lays out copies in a horizontal line and has it looping forever  */
+.ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker-scroll 20s linear infinite;
+}
+
+/* hovering over ticker pauses the scroll so it can be read */
+#ticketer:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* give space between each card on the ticker tape */
+.ticker-card {
+  padding: 0 24px;
+  color: #b8c4b9;
+}
+
+.ticker-player {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ticker-price {
+  font-weight: 700;
+  color: #c9a227;
+}
+/* cards enter from the right and leave on the left (use -50% bc we have two printed lists) */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* if the user wanted reduced motion, show the cards still instead */
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
