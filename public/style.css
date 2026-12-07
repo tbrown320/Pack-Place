@@ -257,7 +257,7 @@ the x only appears in the spotlight (Step 5) */
 .card-top {
   display: flex;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 8px 34px 8px 10px;
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;

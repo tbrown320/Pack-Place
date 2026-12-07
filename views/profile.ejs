@@ -106,11 +106,14 @@
         <div class="binder">
           <div class="binder-page">
             <ul class="cards binder-grid">
-              <% for(let i=0; i < pageCards.length; i++) { %>
+              <%# loop through 9 times for each slot %>
+              <% for(let i=0; i < 9; i++) { %>
+                <!-- is there a card in this pocket -->
+                 <% if (i < pageCards.length) { %>
                 <!-- the pocket stays in the grid, even in the spotlight -->
                 <li class="pocket">
                   <!-- the card moves the data is now here -->
-                  <div class="card reflective" data-id="<%= cards[i]._id %>">
+                  <div class="card reflective" data-id="<%= pageCards[i]._id %>">
                     <!-- the top of the card: company and year -->
                     <div class="card-top">
                       <span>
@@ -144,7 +147,13 @@
                     <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
                   </div>
                 </li>
+                <%# if no card in the pocket then have an empty sleeve %>
+                <% } else { %>
+                <li class="pocket empty">
+                  <span class="empty-label">Empty slot</span>
+                </li>
                 <% } %>
+              <% } %>
             </ul>
           </div>
           <%# only show the turn page buttons is there is more than one page %>

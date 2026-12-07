@@ -108,9 +108,10 @@ Array.from(reflectiveCards).forEach(function (element) {
 // binder spotlight brings a card to the center when clicked
 Array.from(binderCards).forEach(function (element) {
   element.addEventListener('click', function (event) {
-    // clicks on the pencil or x do nothing here
+    // clicks on the grade change, price change, pencil or x do nothing here
     if (event.target.classList.contains("fa-pencil") ||
-      event.target.classList.contains("fa-times")) {
+      event.target.classList.contains("fa-times") ||
+      event.target.tagName === "INPUT") {
       return
     }
     //clicking a card that is already selected puts it back
