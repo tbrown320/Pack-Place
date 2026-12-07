@@ -1,4 +1,183 @@
 const ObjectId = require('mongodb').ObjectId
+const MarketPrice = require('../models/MarketPrice')
+
+//market watchlist, cards you will be focusing on tracking their price.
+// market watchlist: 9 super famous cards, three per company
+//placed OUTSIDE the module level so it is not rebuild on every page load
+
+let watchlist = [
+  // Fleer - three from the 1986 set
+  {
+    player: 'Michael Jordan', year: 1986, label: 'Michael Jordan 1986 Fleer', company: 'Fleer',
+    query: 'michael jordan 1986 fleer', grade: '9'
+  },
+  {
+    player: 'Charles Barkley', year: 1986, label: 'Charles Barkley 1986 Fleer', company: 'Fleer',
+    query: 'charles barkley 1986 fleer', grade: '9'
+  },
+  {
+    player: 'Karl Malone', year: 1986, label: 'Karl Malone 1986 Fleer', company: 'Fleer',
+    query: 'karl malone 1986 fleer', grade: '9'
+  },
+  // Topps - three rookie cards
+  {
+    player: 'LeBron James', year: 2003, label: 'LeBron James 2003 Topps', company: 'Topps',
+    query: 'lebron james 2003 topps', grade: '9'
+  },
+  {
+    player: 'Stephen Curry', year: 2009, label: 'Stephen Curry 2009 Topps', company: 'Topps',
+    query: 'stephen curry 2009 topps', grade: '9'
+  },
+  {
+    player: 'Kobe Bryant', year: 1996, label: 'Kobe Bryant 1996 Topps', company: 'Topps',
+    query: 'kobe bryant 1996 topps', grade: '9'
+  },
+  // Panini - three Prizm rookies
+  {
+    player: 'Luka Doncic', year: 2018, label: 'Luka Doncic 2018 Panini Prizm', company: 'Panini',
+    query: 'luka doncic 2018 panini prizm', grade: '9'
+  },
+  {
+    player: 'Giannis Antetokounmpo', year: 2013, label: 'Giannis Antetokounmpo 2013 Panini Prizm',
+    company: 'Panini',
+    query: 'giannis antetokounmpo 2013 panini prizm', grade: '9'
+  },
+  {
+    player: 'Zion Williamson', year: 2019, label: 'Zion Williamson 2019 Panini Prizm', company:
+      'Panini',
+    query: 'zion williamson 2019 panini prizm', grade: '9'
+  }
+];
+
+
+// function turns our card into a search query for SportsCardsPro, so the API find the exact card                                                                            
+function buildQuery(card) {
+  let part = [card.player, card.year, card.set];
+  let clean = [];
+  //take the player name, year and set its from and combine them into one string
+  part.forEach(function (part) {
+    if (part) {
+      clean.push(String(part).trim());
+    }
+  });
+  return clean.join(' ');
+}
+
+// pick the market price that matches a Pack Place grade.
+// the grade arrives as free text ("9", "PSA 10", "Raw"), so pull the number out first, then choose the field.
+function pickPrice(row, gradeText) {
+  if (!row || !row.prices) { return null; }
+  let text = String(gradeText || '').toLowerCase();
+  // work out which source_key matches this grade
+  let key = 'used';
+  if (text.indexOf('raw') !== -1 || text.indexOf('ungraded') !== -1) {
+    key = 'used';
+  } else {
+    let num = parseFloat(text.replace(/[^0-9.]/g, ''));
+    if (num >= 10) { key = 'manualonly'; }
+    else if (num >= 9.5) { key = 'boxonly'; }
+    else if (num >= 9) { key = 'graded'; }
+    else if (num >= 8) { key = 'new'; }
+    else if (num >= 7) { key = 'cib'; }
+  }
+  // look through the prices list for that key
+  let found = null;
+  row.prices.forEach(function (p) {
+    if (p.source_key === key) {
+      found = p.price_usd;
+    }
+  });
+  return found;
+}
+
+
+function fetchAndSaveCards(item, done) {
+  fetch('https://api.reefapi.com/sportscardspro/v1/search', {
+    method: 'POST',
+    headers: {
+      'x-api-key': process.env.REEF_API_KEY,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      query: item.query,
+      sport: 'basketball-cards',
+      exclude_variants: true
+    })
+  })
+    .then(function (res) {
+      return res.json();
+    })
+    .then(function (result) {
+      // the API returns data as an object with a rows list inside it,
+      // not a list itself — so take the first row from rows
+      let rows = result.data.rows || result.data;
+      if (!result.ok || !rows || rows.length === 0) {
+        console.log('no market price for:', item.query)
+        return done()
+      }
+      let row = rows[0]
+      let price = pickPrice(row, item.grade)
+      if (price === null) {
+        console.log('no price for grade', item.grade, item.query)
+        return done()
+      }
+
+      // we have one document per query: update or create it
+      MarketPrice.updateOne(
+        { query: item.query },
+        {
+          label: item.label,
+          player: item.player,
+          year: item.year,
+          company: item.company,
+          gradeLabel: item.grade,
+          productName: row.name || item.label,
+          marketPrice: price,
+          fetchedAt: new Date()
+        },
+        { upsert: true }
+        ,
+        function (err) {
+          if (err) { console.log('cache save failed:', err.message); }
+          done();
+        }
+      )
+    })
+    .catch(function (err) {
+      // a failed fetch doesn't crash the app, logs message and continues
+      console.log('market fetch failed:', err.message);
+      done();
+    })
+}
+
+// function to refresh the watchlist, one card at. atime
+function refreshWatchlist(index) {
+  if (index >= watchlist.length) {
+    console.log('market refresh done')
+    return
+  }
+  fetchAndSaveCards(watchlist[index], function () {
+    refreshWatchlist(index + 1)
+  })
+}
+
+//function for daily run, refresh only if the newest price fetched is more than 24 hours old (or none there)
+function refreshIfOld() {
+  MarketPrice.findOne({})
+    .sort({ fetchedAt: -1 })
+    .exec(function (err, newest) {
+      if (err) {
+        console.log('cache check failed:', err.message);
+        return;
+      }
+      let oneDay = 24 * 60 * 60 * 1000;
+      if (!newest || (new Date() - newest.fetchedAt) > oneDay) {
+        refreshWatchlist(0);
+      }
+    })
+}
+
+
 // need the conversation for ObjectId to update and delete routes
 module.exports = function (app, passport, db) {
 
@@ -30,11 +209,36 @@ module.exports = function (app, passport, db) {
         return (b.pricePaid || 0) - (a.pricePaid || 0)
       })
       let topCards = cardsCopy.slice(0, 5)
-      res.render('profile.ejs', {
-        user: req.user,
-        cards: cards,
-        totalValue: totalValue,
-        topCards: topCards
+      //check to see if the current card data is old. if so refresh
+      refreshIfOld()
+
+      //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
+      function topForCompany(list, company, howMany) {
+        let companyCards = list.filter(function (m) {
+          return m.company === company
+        })
+        companyCards.sort(function (a, b) {
+          return (b.marketPrice || 0) - (a.marketPrice || 0)
+        })
+        return companyCards.slice(0, howMany)
+      }
+
+      //read the cached prices, group by company, take the top 3 then render the page
+      MarketPrice.find({}).exec(function (err, market) {
+        if (err) {
+          market = []
+        }
+        let marketByCompany = {};
+        ['Fleer', 'Topps', 'Panini'].forEach(function (company) {
+          marketByCompany[company] = topForCompany(market, company, 3)
+        })
+        res.render('profile.ejs', {
+          user: req.user,
+          cards: cards,
+          totalValue: totalValue,
+          topCards: topCards,
+          marketByCompany: marketByCompany
+        })
       })
     })
   });
@@ -165,3 +369,6 @@ function isLoggedIn(req, res, next) {
 
   res.redirect('/');
 }
+
+
+

@@ -29,30 +29,55 @@
       <a href="/logout" class="btn btn-default btn-sm">Logout</a>
     </div>
     <section id="ticketer">
-      <!-- <p>Tickers of highest prices cards here</p> -->
-      <% if (topCards.length> 0) { %>
-        <div class='ticker-track'>
-          <!-- loop through twice for effect on the page -->
-          <% for (let i=0; i < topCards.length; i++) { %>
-            <div class="ticker-card">
-              <span class="ticker-player">
-                <%= topCards[i].player %>
-              </span> · <%= topCards[i].year %>
-                <%= topCards[i].company %> · <span class="ticker-price">$<%= topCards[i].pricePaid %></span>
-            </div>
-            <% } %>
-              <% for (let i=0; i < topCards.length; i++) { %>
-                <div class="ticker-card">
-                  <span class="ticker-player">
-                    <%= topCards[i].player %>
-                  </span> · <%= topCards[i].year %>
-                    <%= topCards[i].company %> · <span class="ticker-price">$<%= topCards[i].pricePaid %></span>
-                </div>
-                <% } %>
-        </div>
-        <% } else { %>
-          <p>Add a card to start your ticker.</p>
-          <% } %>
+      <%# check if there is any market data to show at all %>
+        <%# hasMarket is true when marketByCompany exists and at least one company has cards in it %>
+          <% let hasMarket=typeof marketByCompany !=='undefined' && marketByCompany &&
+            Object.keys(marketByCompany).some(function (k) { return marketByCompany[k].length> 0; }); %>
+            <%# if there are no cards or data, show an empty message %>
+              <% if ((!topCards || topCards.length===0) && !hasMarket) { %>
+                <p>Add a card to start your ticker.</p>
+                <% } else { %>
+                  <%# the track is the moving belt. everything inside it scrolls as one %>
+                    <div class="ticker-track">
+                      <%# print tape twice, the second copy makes the scroll loop with no jump or gap %>
+                        <% for (let copy = 0; copy < 2; copy++) { %>
+                          <%# only show the market lanes if there is market data. otherwise skip straight to your lane %>
+                            <% if (hasMarket) { %>
+                              <%# go through each company in alphabetical order - Fleer, Panini, Topps %>
+                                <% Object.keys(marketByCompany).sort().forEach(function (company) { %>
+                                  <%# print the company name once, as the label for the entire lane not on every card %>
+                                    <div class="ticker-card ticker-company">
+                                      <%= company.toUpperCase() %>
+                                    </div>
+                                    <%# print each card in this company's lane. Top 3, most expensive first %>
+                                      <% marketByCompany[company].forEach(function (m) { %>
+                                        <div class="ticker-card">
+                                          <%# market card includes: bold player name, year, bold price %>
+                                            <span class="ticker-player">
+                                              <%= m.player %>
+                                            </span>
+                                            <%= m.year %> · <span class="ticker-price">$<%=
+                                                  Number(m.marketPrice).toFixed(2) %></span>
+                                        </div>
+                                        <% }); %>
+                                          <% }); %>
+                                            <% } %>
+                                              <%# USER lane comes after company cards, labelled USER %>
+                                                <div class="ticker-card ticker-company">USER</div>
+                                                <%# go through your Top 5 cards, priciest first %>
+                                                  <% topCards.forEach(function (c) { %>
+                                                    <div class="ticker-card ticker-own">
+                                                      <%# company stays on user cards bc users cards are based on value not company %>
+                                                        <span class="ticker-player">
+                                                          <%= c.player %>
+                                                        </span> · <%= c.year %>
+                                                          <%= c.company %> · <span class="ticker-price">$<%=
+                                                                Number(c.pricePaid).toFixed(2) %> paid</span>
+                                                    </div>
+                                                    <% }); %>
+                                                      <% } %>
+                    </div>
+                    <% } %>
     </section>
 
     <div class="row">
@@ -160,10 +185,10 @@
             <label for="set">Set</label>
             <input type="text" id="set" name="set" placeholder="ex. Prizm">
           </section>
-          <section class="form-group">
+          <!-- <section class="form-group">
             <label for="parallel">Parallel</label>
             <input type="text" id="parallel" name="parallel" placeholder="ex. Silver Prizm" required>
-          </section>
+          </section> -->
           <section class="form-group">
             <label for="grade">Grade</label>
             <input type="text" id="grade" name="grade" placeholder="PSA 10, BGS 9.5, or Ungraded">

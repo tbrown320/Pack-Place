@@ -4,7 +4,7 @@
 let LocalStrategy = require('passport-local').Strategy;
 
 // load up the user model
-let User = require('../app/models/user');
+let User = require('../models/user');
 
 // expose this function to our app using module.exports
 module.exports = function (passport) {
