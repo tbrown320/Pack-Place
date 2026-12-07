@@ -40,8 +40,9 @@
                   <%# the track is the moving belt. everything inside it scrolls as one %>
                     <div class="ticker-track">
                       <%# print tape twice, the second copy makes the scroll loop with no jump or gap %>
-                        <% for (let copy = 0; copy < 2; copy++) { %>
-                          <%# only show the market lanes if there is market data. otherwise skip straight to your lane %>
+                        <% for (let copy=0; copy < 2; copy++) { %>
+                          <%# only show the market lanes if there is market data. otherwise skip straight to your lane
+                            %>
                             <% if (hasMarket) { %>
                               <%# go through each company in alphabetical order - Fleer, Panini, Topps %>
                                 <% Object.keys(marketByCompany).sort().forEach(function (company) { %>
@@ -67,7 +68,8 @@
                                                 <%# go through your Top 5 cards, priciest first %>
                                                   <% topCards.forEach(function (c) { %>
                                                     <div class="ticker-card ticker-own">
-                                                      <%# company stays on user cards bc users cards are based on value not company %>
+                                                      <%# company stays on user cards bc users cards are based on value
+                                                        not company %>
                                                         <span class="ticker-player">
                                                           <%= c.player %>
                                                         </span> · <%= c.year %>
@@ -82,9 +84,9 @@
 
     <div class="row">
 
-      <!-- CURRENT GRADER -->
+      <!-- CURRENT COLLECTION -->
       <div class="col-sm-12">
-        <div class="well">
+        <div class="collection">
           <h3>My Collection</h3>
           <!-- if we have cards then we will display it here -->
           <% if (cards.length> 0) { %>
@@ -104,38 +106,59 @@
         <div class="binder">
           <div class="binder-page">
             <ul class="cards binder-grid">
-              <% for(let i=0; i < cards.length; i++) { %>
+              <% for(let i=0; i < pageCards.length; i++) { %>
                 <!-- the pocket stays in the grid, even in the spotlight -->
                 <li class="pocket">
                   <!-- the card moves the data is now here -->
                   <div class="card reflective" data-id="<%= cards[i]._id %>">
-                    <span class="card_player">
-                      <%= cards[i].player %>
-                    </span>
-                    <span>
-                      <%= cards[i].year %>
-                        <%= cards[i].set %>
-                    </span>
-                    <span>
-                      <%= cards[i].company %>
-                        <%= cards[i].cardType %>
-                    </span>
-                    <% if (cards[i].parallel) { %>
-                      <span class="card-detail">Parallel: <%= cards[i].parallel %></span>
-                      <% } %>
-                        <!-- the card details are hidden when its in its sleeve and shown once its selected -->
-                        <span class="card-detail">Grade: <%= cards[i].grade %></span>
-                        <span class="card-detail">Price Paid: $<%= cards[i].pricePaid %></span>
-                        <input type="text" class="newGrade" placeholder="New grade">
-                        <input type="number" class="newPrice" placeholder="New price" step="0.01">
-                        <!-- icons stay on the card so you can edit or delete -->
-                        <span><i class="fa fa-times" aria-hidden="true"></i></span>
-                        <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
+                    <!-- the top of the card: company and year -->
+                    <div class="card-top">
+                      <span>
+                        <%= pageCards[i].company %>
+                      </span>
+                      <span>
+                        <%= pageCards[i].year %>
+                      </span>
+                    </div>
+                    <!-- the art area: the picture of the card -->
+                    <div class="card-art">
+                      <span class="card-art-initial">
+                        <%= pageCards[i].player.charAt(0) %>
+                      </span>
+                    </div>
+                    <!-- the bottom of the card: who it is, and what it is -->
+                    <div class="card-bottom">
+                      <span class="card_player">
+                        <%= pageCards[i].player %>
+                      </span>
+                      <span>
+                        <%= pageCards[i].set %> - <%= pageCards[i].cardType %>
+                      </span>
+                      <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
+                      <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
+                    </div>
+                    <!-- icons and edit boxes -->
+                    <input type="text" class="newGrade card-detail" placeholder="New grade">
+                    <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
+                    <span><i class="fa fa-times" aria-hidden="true"></i></span>
+                    <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
                   </div>
                 </li>
                 <% } %>
             </ul>
           </div>
+          <%# only show the turn page buttons is there is more than one page %>
+          <% if (totalPages > 1) { %>
+            <%# go back a page, hide the button on page 1 %>
+            <% if (page > 1) { %>
+              <a class="page-turn" href="/profile?page=<%= page - 1 %>">Previous page</a>
+            <% } %>
+            <span class="page-turn-label">Page <%= page %> of <%= totalPages %></span>
+            <%# go forward a page, hide the button on the last page %>
+            <% if (page < totalPages) { %>
+              <a class="page-turn" href="/profile?page=<%= page + 1 %>">Next page</a>
+            <% } %>
+          <% } %>
         </div>
 
         <!-- dim layer shown behind a spotlighted card -->

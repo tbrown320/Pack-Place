@@ -1,21 +1,14 @@
-/* body {
-  padding-top: 80px;
-  word-wrap: break-word;
-}
-img {
-  height: 200px;
-}
-
-.assignment .fa {
-  font-size: 20px;
-  cursor: pointer;
-} */
+/* Midnight Arena look
+ page background #0B1220, panel #111C33, binder green #1E4636,
+ binder dark #142E24, cream page #F3ECD9, pocket line #B8AB8A,
+ card white #FFFFFF, ink text #16213A, muted text #5A6B84,
+ gold accent #F2C14E, gold hover #D9A92F, teal #0E7C7B */
 
 body {
   padding-top: 80px;
   word-wrap: break-word;
-  background-color: #795c5f;
-  color: #e09e2d;
+  background-color: #0b1220;
+  color: #f5f7ff;
 }
 img {
   height: 200px;
@@ -28,8 +21,11 @@ img {
 
 header {
   display: flex;
-  justify-content: space-evenly;
-  background-color:;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #111c33;
+  padding: 12px 24px;
+  border-bottom: 1px solid #1e4636;
 }
 
 .nav_bar {
@@ -39,6 +35,10 @@ header {
   gap: 50px;
 }
 
+.nav_bar li {
+  color: #f5f7ff;
+}
+
 /* add-a-card form: 2-column grid, concise layout */
 .card_form {
   display: grid;
@@ -46,26 +46,9 @@ header {
   gap: 12px;
   max-width: 520px;
   padding: 20px;
-  background: #b56b45;
+  background: #111c33;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-header,
-.page-header h1 {
-  font-family: "Bhanira";
-}
-
-.page-header h1 {
-  font-size: 75px;
-}
-
-#ticketer p {
-  align-items: center;
-  background-color: black;
-  color: white;
-  height: 50px;
-  text-align: center;
 }
 
 /* player stretches across both columns */
@@ -89,15 +72,82 @@ header,
   box-sizing: border-box;
 }
 
-.submit-btn {
-  align-self: end;
-  padding: 10px;
+.card_form button[type="submit"] {
+  background: #f2c14e;
+  color: #0b1220;
   border: none;
   border-radius: 8px;
-  background: #0a2540;
-  color: #ffffff;
+  padding: 10px;
   font-size: 16px;
+  font-weight: bold;
   cursor: pointer;
+}
+
+.card_form button[type="submit"]:hover {
+  background: #d9a92f;
+}
+
+h1 {
+  font-family: "Bhanira";
+}
+
+header,
+.page-header h1 {
+  font-family: "Bhanira";
+}
+
+.page-header h1 {
+  font-size: 75px;
+}
+
+/* ticker: the track scrolls from right to left, like a stock ticker */
+#ticketer {
+  overflow: hidden;
+  background: #111c33;
+  color: #b8c4b9;
+}
+
+/* lays out copies in a horizontal line and has it looping forever  */
+.ticker-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: ticker-scroll 30s linear infinite;
+}
+
+/* hovering over ticker pauses the scroll so it can be read */
+#ticketer:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* give space between each card on the ticker tape */
+.ticker-card {
+  padding: 0 24px;
+  color: #b8c4b9;
+}
+
+.ticker-player {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ticker-price {
+  font-weight: 700;
+  color: #f2c14e;
+}
+
+/* cards enter from the right and leave on the left (use -50% bc we have two printed lists) */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.cards {
+  list-style: none;
+  padding-left: 0;
 }
 
 /* card list */
@@ -106,13 +156,14 @@ green #1a2f24, cream page #f3ecd9, pocket line
 #b8ab8a, card white #f6f9fc, gold accent #c9a227 */
 /* the cover: a padded, rounded slab behind the page */
 .binder {
-  background: #274435;
+  background: #1e4636;
   padding: 22px 22px 22px 34px;
   border-radius: 10px 18px 18px 10px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
   max-width: 980px;
   margin: 0 auto;
 }
+
 /* the page inside the cover */
 .binder-page {
   background: #f3ecd9;
@@ -126,27 +177,41 @@ green #1a2f24, cream page #f3ecd9, pocket line
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
-/* one sleeve: keeps its place even when its card is out */
+
+/* one sleeve: keeps its place even when its card is out and card should have realistic aspect ratio*/
 .pocket {
+  aspect-ratio: 5 / 7;
   background: rgba(255, 255, 255, 0.35);
   border: 1.5px solid #b8ab8a;
   border-radius: 8px;
   padding: 6px;
-  min-height: 150px;
 }
 
-/* the card inside its sleeve */
+/* empty sleeves should be greyed out */
+.pocket.empty {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px dashed #b8ab8a;
+}
+
+/* the card inside its sleeve also should have the correct aspect ratio*/
 .binder-grid .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #16213a;
+  border-radius: 8px;
   max-height: none;
   margin: 0;
   overflow: hidden;
-  height: 100%;
+  width: 100%;
+  aspect-ratio: 5 / 7;
   cursor: pointer;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
+
 /* kill the old deck overlap inside the binder */
 .binder-grid .card + .card {
   margin-top: 0;
@@ -172,6 +237,7 @@ green #1a2f24, cream page #f3ecd9, pocket line
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
   z-index: 2;
 }
+
 /* in the pocket, the pencil sits quietly in the corner;
 the x only appears in the spotlight (Step 5) */
 .binder-grid .card .fa-times {
@@ -183,9 +249,45 @@ the x only appears in the spotlight (Step 5) */
   right: 10px;
   font-size: 15px;
 }
-/* detail lines and edit boxes hide while in the pocket */
+
 .card-detail {
   display: none;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.card-art {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e4636;
+  color: #ffffff;
+}
+
+.card-art-initial {
+  font-size: 72px;
+  font-weight: bold;
+}
+
+.card-bottom {
+  padding: 10px;
+}
+
+.card-bottom .card_player {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.card span {
+  display: block;
 }
 
 /* reflective effect */
@@ -218,24 +320,6 @@ glare white at low opacity so text stays readable */
 .reflective:hover::after {
   opacity: 1;
 }
-@media (prefers-reduced-motion: reduce) {
-  .reflective {
-    transition: none;
-  }
-  .reflective::after {
-    display: none;
-  }
-}
-
-/* on narrow screens, fall back to one column so nothing squeezes */
-@media (max-width: 500px) {
-  .card-form {
-    grid-template-columns: 1fr;
-  }
-  .card-form .full {
-    grid-column: span 1;
-  }
-}
 
 /* the dim layer behind a spotlighted card */
 #spotlight-backdrop {
@@ -256,14 +340,14 @@ glare white at low opacity so text stays readable */
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(1.6);
-  width: 340px;
-  max-width: 92vw;
-  height: auto;
+  transform: translate(-50%, -50%);
+  width: min(340px, 92vw);
+  aspect-ratio: 5 / 7;
   z-index: 50;
   cursor: default;
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
 }
+
 /* in the spotlight, the details and edit boxes appear */
 .card.spotlight .card-detail {
   display: block;
@@ -286,15 +370,6 @@ under the details instead of pinned to corners */
   margin: 10px 12px 2px 0;
   cursor: pointer;
 }
-/* respect people who prefer less motion */
-@media (prefers-reduced-motion: reduce) {
-  .binder-grid .card {
-    transition: none;
-  }
-  .binder-grid .card:hover {
-    transform: none;
-  }
-}
 
 /* the dim layer behind a spotlighted card */
 #spotlight-backdrop {
@@ -310,49 +385,50 @@ under the details instead of pinned to corners */
 #spotlight-backdrop.show {
   display: block;
 }
-/* the card, center stage */
-.card.spotlight {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(1.6);
-  width: 340px;
-  max-width: 92vw;
-  height: auto;
-  z-index: 50;
-  cursor: default;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+
+.ticker-company {
+  color: #93c5fd;
+  font-weight: 700;
+  letter-spacing: 1px;
 }
-/* in the spotlight, the details and edit boxes appear */
-.card.spotlight .card-detail {
-  display: block;
+
+.ticker-own {
+  color: #86efac;
 }
-.card.spotlight input.card-detail {
-  width: 100%;
-  padding: 6px 8px;
-  margin-top: 6px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-sizing: border-box;
+.ticker-own .ticker-price {
+  color: #86efac;
 }
-/* in the spotlight, both icons sit in normal flow
-under the details instead of pinned to corners */
-.card.spotlight .fa-times,
-.card.spotlight .fa-pencil {
-  position: static;
+
+/* page turner: gold buttons on navy page, quiet label */
+.page-turn {
   display: inline-block;
-  font-size: 20px;
-  margin: 10px 12px 2px 0;
-  cursor: pointer;
+  margin: 16px 8px 0 0;
+  padding: 10px 16px;
+  background: #fcc14e;
+  color: #0b1220;
+  border-radius: 8px;
+  font-weight: bold;
+  text-decoration: none;
 }
-/* respect people who prefer less motion */
-@media (prefers-reduced-motion: reduce) {
-  .binder-grid .card {
-    transition: none;
-  }
-  .binder-grid .card:hover {
-    transform: none;
-  }
+
+.page-turn:hover {
+  background: #d9a92f;
+}
+
+.page-turn-label {
+  color: #f5f7ff;
+  margin-right: 8px;
+}
+
+.submit-btn {
+  align-self: end;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #0a2540;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
 }
 
 /* narrow screens: 2 pockets across, snug binder,
@@ -368,73 +444,35 @@ spotlight takes most of the screen */
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
   }
-  .pocket {
-    min-height: 120px;
-  }
   .card.spotlight {
-    transform: translate(-50%, -50%) scale(1.15);
+    transform: translate(-50%, -50%);
   }
 }
 
-/* ticker: the track scrolls from right to left, like a stock ticker */
-#ticketer {
-  overflow: hidden;
-  background: #1a2f24;
-  color: #b8c4b9;
-}
-
-/* lays out copies in a horizontal line and has it looping forever  */
-.ticker-track {
-  display: inline-flex;
-  white-space: nowrap;
-  animation: ticker-scroll 30s linear infinite;
-}
-
-/* hovering over ticker pauses the scroll so it can be read */
-#ticketer:hover .ticker-track {
-  animation-play-state: paused;
-}
-
-/* give space between each card on the ticker tape */
-.ticker-card {
-  padding: 0 24px;
-  color: #b8c4b9;
-}
-
-.ticker-player {
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.ticker-price {
-  font-weight: 700;
-  color: #c9a227;
-}
-
-.ticker-company {
-  color: #93c5fd;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.ticker-own {
-  color: #86efac;
-}
-.ticker-own .ticker-price {
-  color: #86efac;
-}
-/* cards enter from the right and leave on the left (use -50% bc we have two printed lists) */
-@keyframes ticker-scroll {
-  from {
-    transform: translateX(0);
+/* on narrow screens, fall back to one column so nothing squeezes */
+@media (max-width: 500px) {
+  .card-form {
+    grid-template-columns: 1fr;
   }
-  to {
-    transform: translateX(-50%);
+  .card-form .full {
+    grid-column: span 1;
   }
 }
 
-/* if the user wanted reduced motion, show the cards still instead */
+/* respect people who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
+  .reflective {
+    transition: none;
+  }
+  .reflective::after {
+    display: none;
+  }
+  .binder-grid .card {
+    transition: none;
+  }
+  .binder-grid .card:hover {
+    transform: none;
+  }
   .ticker-track {
     animation: none;
   }

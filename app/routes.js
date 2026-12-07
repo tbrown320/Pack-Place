@@ -212,6 +212,16 @@ module.exports = function (app, passport, db) {
       //check to see if the current card data is old. if so refresh
       refreshIfOld()
 
+      // binder should have 9 slots per page then move on to another page. comes from the web address (profile?page=2)
+      //if no page number then start at 1
+      let page = Number(req.query.page) || 1
+      let perPage = 9
+      let start = (page - 1) * perPage
+      // take 9 cards out of the entire list for the first page
+      let pageCards = cards.slice(start, start + perPage)
+      // math for number of pages. determined by number of cards owned
+      let totalPages = Math.ceil(cards.length / perPage)
+
       //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
       function topForCompany(list, company, howMany) {
         let companyCards = list.filter(function (m) {
@@ -237,7 +247,10 @@ module.exports = function (app, passport, db) {
           cards: cards,
           totalValue: totalValue,
           topCards: topCards,
-          marketByCompany: marketByCompany
+          marketByCompany: marketByCompany,
+          pageCards: pageCards,
+          page: page,
+          totalPages: totalPages
         })
       })
     })
