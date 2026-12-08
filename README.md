@@ -4,7 +4,7 @@ A personal collection tracker for NBA trading cards. Sign up, add your cards, an
 
 Built as a fellowship demo day project.
 
-##Live Link - https://pack-place.onrender.com/
+## Live Link - https://pack-place.onrender.com/
 
 ## Features
 
