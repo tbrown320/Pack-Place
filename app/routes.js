@@ -253,7 +253,7 @@ module.exports = function (app, passport, db) {
 
       //search feature. queries will be turned lowercase to catch any misses.
       //if no search, its an empty string and every card matches
-      let q = (req.query.q || "").toLowerCase()
+      let q = String(req.query.q || "").toLowerCase()
       // keep only the cards whos player, company, set, type or year contain the word. Original list is never changed.
       let searchedCards = cards.filter(function (card) {
         let searchStack = (card.player + " " + card.company + " " + card.set + " " + card.cardType + " " + card.year).toLowerCase()
@@ -306,6 +306,8 @@ module.exports = function (app, passport, db) {
                 new: true
               }
             )
+          }).catch(function (err) {
+            console.log('photo save failed:', err.message)
           })
         })
       })
@@ -333,6 +335,9 @@ module.exports = function (app, passport, db) {
             q: req.query.q || ""
           })
         })
+      }).catch(function (err) {
+        console.log('profile failed:', err.message)
+        res.status(500).send('Something went wrong loading your collection. Please refresh.')
       })
 
       //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
@@ -453,22 +458,6 @@ module.exports = function (app, passport, db) {
     failureFlash: true // allow flash messages
   }));
 
-  // =============================================================================
-  // UNLINK ACCOUNTS =============================================================
-  // =============================================================================
-  // used to unlink accounts. for social accounts, just remove the token
-  // for local account, remove email and password
-  // user account will stay active in case they want to reconnect in the future
-
-  // local -----------------------------------
-  app.get('/unlink/local', isLoggedIn, function (req, res) {
-    let user = req.user;
-    user.local.email = undefined;
-    user.local.password = undefined;
-    user.save(function (err) {
-      res.redirect('/profile');
-    });
-  });
 };
 
 // route middleware to ensure user is logged in
