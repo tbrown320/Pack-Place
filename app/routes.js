@@ -220,7 +220,11 @@ module.exports = function (app, passport, db) {
 
   // show the home page (will also have our login links)
   app.get('/', function (req, res) {
-    res.render('index.ejs');
+    if (req.isAuthenticated()) {
+      res.redirect('/profile');
+    } else {
+      res.redirect('/login');
+    }
   });
 
   // COLLECTION SECTION =========================
@@ -472,7 +476,7 @@ function isLoggedIn(req, res, next) {
   if (req.isAuthenticated())
     return next();
 
-  res.redirect('/');
+  res.redirect('/login');
 }
 
 
