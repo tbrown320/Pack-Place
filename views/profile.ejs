@@ -6,8 +6,7 @@
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/bootstrap/3.0.2/css/bootstrap.min.css">
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.min.css">
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&f
-amily=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -105,6 +104,15 @@ amily=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
       </div>
       <div class="col-sm-12">
         <h3>Cards</h3>
+        <!-- search feature will go right above the cards -->
+         <%# search the while collection by player, company, set, type, or year %>
+         <form method="GET" action="/profile" class="search-form">
+          <input type="text" name="q" placeholder="Search your cards..." value="<%= q %>">
+          <button type="submit">Search</button>
+          <% if (q) { %>
+            <a href="/profile">Clear</a>
+          <% } %>
+         </form>
         <!-- cards are now in a binder instead of simply displayed overlapping each other -->
         <div class="binder">
           <div class="binder-page">
@@ -170,14 +178,14 @@ amily=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
             <% if (totalPages> 1) { %>
               <%# go back a page, hide the button on page 1 %>
                 <% if (page> 1) { %>
-                  <a class="page-turn" href="/profile?page=<%= page - 1 %>">Previous page</a>
+                  <a class="page-turn" href="/profile?page=<%= page - 1 %><% if (q) { %>&q=<%= q %><% } %>"">Previous page</a>
                   <% } %>
                     <span class="page-turn-label">Page <%= page %> of <%= totalPages %></span>
                     <%# go forward a page, hide the button on the last page %>
                       <% if (page < totalPages) { %>
-                        <a class="page-turn" href="/profile?page=<%= page + 1 %>">Next page</a>
+                        <a class="page-turn" href="/profile?page=<%= page + 1 %><% if (q) { %>&q=<%= q %><% } %>">Next page</a>
                         <% } %>
-                          <% } %>
+              <% } %>
         </div>
 
         <!-- dim layer shown behind a spotlighted card -->

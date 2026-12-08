@@ -247,6 +247,16 @@ module.exports = function (app, passport, db) {
       //check to see if the current card data is old. if so refresh
       refreshIfOld()
 
+      //search feature. queries will be turned lowercase to catch any misses.
+      //if no search, its an empty string and every card matches
+      let q = (req.query.q || "").toLowerCase()
+      // keep only the cards whos player, company, set, type or year contain the word. Original list is never changed.
+      let searchedCards = cards.filter(function (card) {
+        let searchStack = (card.player + " " + card.company + " " + card.set + " " + card.cardType + " " + card.year).toLowerCase()
+        return searchStack.includes(q)
+      })
+
+
       // binder should have 9 slots per page then move on to another page. comes from the web address (profile?page=2)
       //if no page number then start at 1
       let page = Number(req.query.page) || 1
@@ -255,9 +265,12 @@ module.exports = function (app, passport, db) {
       // take 9 cards out of the entire list for the first page
 
 
-      let pageCards = cards.slice(start, start + perPage)
+
+
+
+      let pageCards = searchedCards.slice(start, start + perPage)
       // math for number of pages. determined by number of cards owned
-      let totalPages = Math.ceil(cards.length / perPage)
+      let totalPages = Math.ceil(searchedCards.length / perPage)
 
 
       let photos = {}
@@ -312,7 +325,8 @@ module.exports = function (app, passport, db) {
             pageCards: pageCards,
             page: page,
             totalPages: totalPages,
-            photos: photos
+            photos: photos,
+            q: req.query.q || ""
           })
         })
       })

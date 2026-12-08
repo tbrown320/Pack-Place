@@ -107,6 +107,46 @@ header {
   background: #d9a92f;
 }
 
+/* search box above binder */
+.search-form {
+  display: flex;
+  gap: 8px;
+  margin: 0 auto 16px;
+  max-width: 520px;
+}
+
+.search-form input {
+  flex: 1;
+  font-family: inherit;
+  padding: 10px 12px;
+  border: 1px solid #1e4636;
+  border-radius: #111c33;
+  color: #f5f7ff;
+  box-sizing: border-box;
+}
+
+.search-form input::placeholder {
+  color: #b8c4d8;
+  opacity: 1;
+}
+
+.search-form button {
+  padding: 10px 16px;
+  font-family: inherit;
+  border: none;
+  border-radius: 8px;
+  background: #f2c14e;
+  color: #0b1220;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.search-form a {
+  align-self: center;
+  color: #f5f7ff;
+}
+
 h1 {
   font-family: "Space Grotesk", sans-serif;
 }
@@ -500,6 +540,17 @@ under the details instead of pinned to corners */
   color: #ffffff;
   font-size: 16px;
   cursor: pointer;
+}
+
+/* typed text: dark navy on the white box, so it reads at full strength */
+/* placed at the end so it cant be overwritten */
+.search-form input[type="text"] {
+  background: #ffffff;
+  color: #0b1220;
+}
+.search-form input[type="text"]::placeholder {
+  color: #5a6b84;
+  opacity: 1;
 }
 
 /* narrow screens: 2 pockets across, snug binder,
