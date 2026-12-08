@@ -31,7 +31,7 @@ const backdrop = document.getElementById("spotlight-backdrop");
 //event listener for edit card tool
 Array.from(pencils).forEach(function (element) {
   element.addEventListener('click', function () {
-    const card = this.parentNode.parentNode
+    const card = this.closest('.card')
     const id = card.dataset.id
     const grade = card.querySelector('.newGrade').value
     const price = card.querySelector('.newPrice').value
@@ -57,7 +57,7 @@ Array.from(pencils).forEach(function (element) {
 
 Array.from(discard).forEach(function (element) {
   element.addEventListener('click', function () {
-    const id = this.parentNode.parentNode.dataset.id
+    const id = this.closest('.card').dataset.id
     fetch('cards', {
       method: 'delete',
       headers: {
@@ -112,6 +112,9 @@ Array.from(binderCards).forEach(function (element) {
     if (event.target.classList.contains("fa-pencil") ||
       event.target.classList.contains("fa-times") ||
       event.target.tagName === "INPUT") {
+      return
+    }
+    if (event.target.closest('.spotlight-info')) {
       return
     }
     //clicking a card that is already selected puts it back

@@ -6,6 +6,8 @@
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/bootstrap/3.0.2/css/bootstrap.min.css">
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.min.css">
   <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&f
+amily=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -17,6 +19,7 @@
         <li>Collection</li>
         <li>Marketplace</li>
         <li>Contact us</li>
+        <li><a href="/logout" class="btn btn-default btn-sm">Logout</a></li>
       </ul>
     </nav>
   </header>
@@ -24,9 +27,9 @@
 
     <div class="page-header text-center">
       <h1>Pack Place</h1>
-      <p>Logged in as <%= user.local.email %>
+      <!-- <p>Logged in as <%= user.local.email %> -->
       </p>
-      <a href="/logout" class="btn btn-default btn-sm">Logout</a>
+
     </div>
     <section id="ticketer">
       <%# check if there is any market data to show at all %>
@@ -107,67 +110,74 @@
           <div class="binder-page">
             <ul class="cards binder-grid">
               <%# loop through 9 times for each slot %>
-              <% for(let i=0; i < 9; i++) { %>
-                <!-- is there a card in this pocket -->
-                 <% if (i < pageCards.length) { %>
-                <!-- the pocket stays in the grid, even in the spotlight -->
-                <li class="pocket">
-                  <!-- the card moves the data is now here -->
-                  <div class="card reflective" data-id="<%= pageCards[i]._id %>">
-                    <!-- the top of the card: company and year -->
-                    <div class="card-top">
-                      <span>
-                        <%= pageCards[i].company %>
-                      </span>
-                      <span>
-                        <%= pageCards[i].year %>
-                      </span>
-                    </div>
-                    <!-- the art area: the picture of the card -->
-                    <div class="card-art">
-                      <span class="card-art-initial">
-                        <%= pageCards[i].player.charAt(0) %>
-                      </span>
-                    </div>
-                    <!-- the bottom of the card: who it is, and what it is -->
-                    <div class="card-bottom">
-                      <span class="card_player">
-                        <%= pageCards[i].player %>
-                      </span>
-                      <span>
-                        <%= pageCards[i].set %> - <%= pageCards[i].cardType %>
-                      </span>
-                      <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
-                      <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
-                    </div>
-                    <!-- icons and edit boxes -->
-                    <input type="text" class="newGrade card-detail" placeholder="New grade">
-                    <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
-                    <span><i class="fa fa-times" aria-hidden="true"></i></span>
-                    <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
-                  </div>
-                </li>
-                <%# if no card in the pocket then have an empty sleeve %>
-                <% } else { %>
-                <li class="pocket empty">
-                  <span class="empty-label">Empty slot</span>
-                </li>
-                <% } %>
-              <% } %>
+                <% for(let i=0; i < 9; i++) { %>
+                  <!-- is there a card in this pocket -->
+                  <% if (i < pageCards.length) { %>
+                    <!-- the pocket stays in the grid, even in the spotlight -->
+                    <li class="pocket">
+                      <!-- the card moves the data is now here -->
+                      <div class="card reflective" data-id="<%= pageCards[i]._id %>">
+                        <!-- the face: just the photo, nothing else -->
+                        <div class="card-face">
+                          <div class="card-art">
+                            <% if (photos[pageCards[i]._id]) { %>
+                              <img class="card-photo" src="<%= photos[pageCards[i]._id] %>"
+                                alt="<%= pageCards[i].player %> card">
+                              <% } else { %>
+                                <span class="card-art-initial">
+                                  <%= pageCards[i].player.charAt(0) %>
+                                </span>
+                                <% } %>
+                          </div>
+                        </div>
+                        <!-- the info panel: hidden in the pocket, shown below the card in the spotlight -->
+                        <div class="spotlight-info">
+                          <div class="card-top">
+                            <span class="card-top-player">
+                              <%= pageCards[i].player %>
+                            </span>
+                            <span>
+                              <%= pageCards[i].company %>
+                            </span>
+                            <span>
+                              <%= pageCards[i].year %>
+                            </span>
+                          </div>
+                          <div class="card-bottom">
+                            <span>
+                              <%= pageCards[i].set %> - <%= pageCards[i].cardType %>
+                            </span>
+                            <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
+                            <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
+                          </div>
+                          <input type="text" class="newGrade card-detail" placeholder="New grade">
+                          <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
+                          <span><i class="fa fa-times" aria-hidden="true"></i></span>
+                          <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
+                        </div>
+                      </div>
+                    </li>
+                    <%# if no card in the pocket then have an empty sleeve %>
+                      <% } else { %>
+                        <li class="pocket empty">
+                          <span class="empty-label">Empty slot</span>
+                        </li>
+                        <% } %>
+                          <% } %>
             </ul>
           </div>
           <%# only show the turn page buttons is there is more than one page %>
-          <% if (totalPages > 1) { %>
-            <%# go back a page, hide the button on page 1 %>
-            <% if (page > 1) { %>
-              <a class="page-turn" href="/profile?page=<%= page - 1 %>">Previous page</a>
-            <% } %>
-            <span class="page-turn-label">Page <%= page %> of <%= totalPages %></span>
-            <%# go forward a page, hide the button on the last page %>
-            <% if (page < totalPages) { %>
-              <a class="page-turn" href="/profile?page=<%= page + 1 %>">Next page</a>
-            <% } %>
-          <% } %>
+            <% if (totalPages> 1) { %>
+              <%# go back a page, hide the button on page 1 %>
+                <% if (page> 1) { %>
+                  <a class="page-turn" href="/profile?page=<%= page - 1 %>">Previous page</a>
+                  <% } %>
+                    <span class="page-turn-label">Page <%= page %> of <%= totalPages %></span>
+                    <%# go forward a page, hide the button on the last page %>
+                      <% if (page < totalPages) { %>
+                        <a class="page-turn" href="/profile?page=<%= page + 1 %>">Next page</a>
+                        <% } %>
+                          <% } %>
         </div>
 
         <!-- dim layer shown behind a spotlighted card -->
@@ -209,23 +219,23 @@
               <option value="Other">Other</option>
             </select>
           </section>
-          <section class="form-group">
+          <section class="form_group">
             <label for="year">Year</label>
             <input type="number" id="year" name="year" placeholder="2023" required>
           </section>
-          <section class="form-group">
+          <section class="form_group">
             <label for="set">Set</label>
             <input type="text" id="set" name="set" placeholder="ex. Prizm">
           </section>
-          <!-- <section class="form-group">
+          <!-- <section class="form_group">
             <label for="parallel">Parallel</label>
             <input type="text" id="parallel" name="parallel" placeholder="ex. Silver Prizm" required>
           </section> -->
-          <section class="form-group">
+          <section class="form_group">
             <label for="grade">Grade</label>
             <input type="text" id="grade" name="grade" placeholder="PSA 10, BGS 9.5, or Ungraded">
           </section>
-          <section class="form-group">
+          <section class="form_group">
             <label for="pricePaid">Price Paid ($)</label>
             <input type="number" id="pricePaid" name="pricePaid" placeholder="0.00" step="0.01">
           </section>

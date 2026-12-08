@@ -1,5 +1,7 @@
 const ObjectId = require('mongodb').ObjectId
+const CardPhoto = require('../models/CardPhoto');
 const MarketPrice = require('../models/MarketPrice')
+
 
 //market watchlist, cards you will be focusing on tracking their price.
 // market watchlist: 9 super famous cards, three per company
@@ -150,6 +152,39 @@ function fetchAndSaveCards(item, done) {
     })
 }
 
+//function to lookup photos for each card or null when there is no match/photo
+function fetchPhotoForCard(card) {
+  let query = card.player + ' ' + card.year + ' ' + card.set;
+  return fetch('https://api.reefapi.com/sportscardspro/v1/search', {
+    method: 'POST',
+    headers: {
+      'x-api-key': process.env.REEF_API_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      query: query,
+      sport: 'basketball-cards'
+    })
+  }).then(function (response) {
+    return response.json()
+  }).then(function (result) {
+    // if no rows or first row has no image: no photo will be displayed
+    if (!result.ok || !result.data.rows || result.data.rows.length === 0) {
+      return null
+    }
+    return result.data.rows[0].image || null
+  }).catch(function (err) {
+    // if the API fails, log it, return null and fall back to the card template
+    console.log('photo lookup failed for', card.player, err.message)
+    return null
+  })
+}
+
+//photo key: the same shape as CardPhoto's cardKey, lowercase
+function photoKey(card) {
+  return (card.player + '|' + card.year + '|' + card.set).toLowerCase()
+}
+
 // function to refresh the watchlist, one card at. atime
 function refreshWatchlist(index) {
   if (index >= watchlist.length) {
@@ -218,9 +253,69 @@ module.exports = function (app, passport, db) {
       let perPage = 9
       let start = (page - 1) * perPage
       // take 9 cards out of the entire list for the first page
+
+
       let pageCards = cards.slice(start, start + perPage)
       // math for number of pages. determined by number of cards owned
       let totalPages = Math.ceil(cards.length / perPage)
+
+
+      let photos = {}
+      let photoJobs = cards.map(function (card) {
+        return CardPhoto.findOne({ cardKey: photoKey(card) }).then(function (stored) {
+          let oneDay = 24 * 60 * 60 * 1000
+          if (stored && stored.imageUrl && (Date.now() - stored.fetchedAt.getTime() < oneDay)) {
+            photos[card._id] = stored.imageUrl
+            return
+          }
+          // if no photo or an old one: fetch it an save for the future
+          return fetchPhotoForCard(card).then(function (imageUrl) {
+            if (!imageUrl) {
+              return
+            }
+            photos[card._id] = imageUrl;
+            return CardPhoto.findOneAndUpdate(
+              { cardKey: photoKey(card) },
+              {
+                cardKey: photoKey(card),
+                player: card.player,
+                year: card.year,
+                set: card.set,
+                imageUrl: imageUrl,
+                fetchedAt: new Date()
+              },
+              {
+                upsert: true,
+                new: true
+              }
+            )
+          })
+        })
+      })
+      Promise.all(photoJobs).then(function () {
+        // the photos map is ready: pass it to the page with the rest
+        //read the cached prices, group by company, take the top 3 then render the page
+        MarketPrice.find({}).exec(function (err, market) {
+          if (err) {
+            market = []
+          }
+          let marketByCompany = {};
+          ['Fleer', 'Topps', 'Panini'].forEach(function (company) {
+            marketByCompany[company] = topForCompany(market, company, 3)
+          })
+          res.render('profile.ejs', {
+            user: req.user,
+            cards: cards,
+            totalValue: totalValue,
+            topCards: topCards,
+            marketByCompany: marketByCompany,
+            pageCards: pageCards,
+            page: page,
+            totalPages: totalPages,
+            photos: photos
+          })
+        })
+      })
 
       //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
       function topForCompany(list, company, howMany) {
@@ -233,26 +328,9 @@ module.exports = function (app, passport, db) {
         return companyCards.slice(0, howMany)
       }
 
-      //read the cached prices, group by company, take the top 3 then render the page
-      MarketPrice.find({}).exec(function (err, market) {
-        if (err) {
-          market = []
-        }
-        let marketByCompany = {};
-        ['Fleer', 'Topps', 'Panini'].forEach(function (company) {
-          marketByCompany[company] = topForCompany(market, company, 3)
-        })
-        res.render('profile.ejs', {
-          user: req.user,
-          cards: cards,
-          totalValue: totalValue,
-          topCards: topCards,
-          marketByCompany: marketByCompany,
-          pageCards: pageCards,
-          page: page,
-          totalPages: totalPages
-        })
-      })
+
+
+
     })
   });
 
@@ -366,7 +444,7 @@ module.exports = function (app, passport, db) {
 
   // local -----------------------------------
   app.get('/unlink/local', isLoggedIn, function (req, res) {
-    var user = req.user;
+    let user = req.user;
     user.local.email = undefined;
     user.local.password = undefined;
     user.save(function (err) {

@@ -4,6 +4,25 @@
  card white #FFFFFF, ink text #16213A, muted text #5A6B84,
  gold accent #F2C14E, gold hover #D9A92F, teal #0E7C7B */
 
+/* FONTS */
+/* headings and card names */
+h1,
+h2,
+h3,
+.card-top-player,
+.ticker-company {
+  font-family: "Space Grotesk", sans-serif;
+}
+/* everything else */
+body {
+  font-family: "Inter", sans-serif;
+}
+/* prices and stats */
+.ticker-price,
+.card-detail {
+  font-family: "JetBrains Mono", monospace;
+}
+
 body {
   padding-top: 80px;
   word-wrap: break-word;
@@ -14,10 +33,10 @@ img {
   height: 200px;
 }
 
-@font-face {
+/* @font-face {
   font-family: "Bhanira";
   src: url("/fonts/Bhanira.ttf") format("truetype");
-}
+} */
 
 header {
   display: flex;
@@ -73,6 +92,7 @@ header {
 }
 
 .card_form button[type="submit"] {
+  grid-column: span 2;
   background: #f2c14e;
   color: #0b1220;
   border: none;
@@ -88,12 +108,12 @@ header {
 }
 
 h1 {
-  font-family: "Bhanira";
+  font-family: "Space Grotesk", sans-serif;
 }
 
 header,
 .page-header h1 {
-  font-family: "Bhanira";
+  font-family: "Space Grotesk", sans-serif;
 }
 
 .page-header h1 {
@@ -105,6 +125,8 @@ header,
   overflow: hidden;
   background: #111c33;
   color: #b8c4b9;
+  padding: 14px 0;
+  font-size: 18px;
 }
 
 /* lays out copies in a horizontal line and has it looping forever  */
@@ -253,9 +275,41 @@ the x only appears in the spotlight (Step 5) */
 .card-detail {
   display: none;
 }
+/* when the card is in its pocket show only the photos. The heading and info stay hidden until the card is lifted/clicked */
+.card-face {
+  aspect-ratio: 5 / 7;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.spotlight-info {
+  display: none;
+}
+
+.card.spotlight .spotlight-info {
+  display: block;
+  background: #111c33;
+  color: #f5f7ff;
+  padding: 14px 16px 16px;
+  border-radius: 0 0 8px 8px;
+}
+.card.spotlight .card-face {
+  border-radius: 8px 8px 0 0;
+}
+
+.card.spotlight .card-top {
+  display: flex;
+}
+.card.spotlight .card-bottom {
+  display: block;
+}
 
 .card-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   padding: 8px 34px 8px 10px;
   font-size: 12px;
@@ -263,8 +317,16 @@ the x only appears in the spotlight (Step 5) */
   text-transform: uppercase;
 }
 
+.card-top-player {
+  flex-basis: 100%;
+  font-size: 15px;
+  text-transform: none;
+}
+
 .card-art {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,6 +337,14 @@ the x only appears in the spotlight (Step 5) */
 .card-art-initial {
   font-size: 72px;
   font-weight: bold;
+}
+
+/* effect for the real cards in the space */
+.card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .card-bottom {
@@ -341,8 +411,9 @@ glare white at low opacity so text stays readable */
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(340px, 92vw);
-  aspect-ratio: 5 / 7;
+  width: min(500px, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
   z-index: 50;
   cursor: default;
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
@@ -451,10 +522,10 @@ spotlight takes most of the screen */
 
 /* on narrow screens, fall back to one column so nothing squeezes */
 @media (max-width: 500px) {
-  .card-form {
+  .card_form {
     grid-template-columns: 1fr;
   }
-  .card-form .full {
+  .card_form .full {
     grid-column: span 1;
   }
 }
