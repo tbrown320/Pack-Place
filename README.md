@@ -4,6 +4,8 @@ A personal collection tracker for NBA trading cards. Sign up, add your cards, an
 
 Built as a fellowship demo day project.
 
+## Live Link - https://pack-place.onrender.com/
+
 ## Features
 
 - **User accounts** — sign up, log in, and log out with Passport local auth. Each user only sees their own cards.
