@@ -285,11 +285,25 @@ green #1a2f24, cream page #f3ecd9, pocket line
   top: 0;
   left: 0;
   right: 0;
-  height: 14px;
-  background: linear-gradient(
-    rgba(255, 255, 255, 0.55),
-    rgba(255, 255, 255, 0.05)
-  );
+  bottom: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05)),
+    linear-gradient(
+      115deg,
+      transparent 46%,
+      rgba(255, 255, 255, 0.5) 50%,
+      transparent 54%
+    ),
+    linear-gradient(
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.02) 40%,
+      rgba(255, 255, 255, 0.1)
+    );
+  background-size:
+    100% 14px,
+    auto,
+    auto;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
 /* hovering lifts the card a little out of its sleeve */
@@ -335,6 +349,8 @@ the x only appears in the spotlight (Step 5) */
   color: #f5f7ff;
   padding: 14px 16px 16px;
   border-radius: 0 0 8px 8px;
+  position: relative;
+  z-index: 2;
 }
 .card.spotlight .card-face {
   border-radius: 8px 8px 0 0;
@@ -418,12 +434,22 @@ glare white at low opacity so text stays readable */
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(
-    circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 255, 255, 0) 55%
-  );
+  background:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.35),
+      rgba(255, 255, 255, 0) 55%
+    ),
+    conic-gradient(
+      from 0deg at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 0, 128, 0.22),
+      rgba(255, 215, 0, 0.22),
+      rgba(0, 229, 255, 0.22),
+      rgba(255, 0, 128, 0.22)
+    );
+  mix-blend-mode: screen;
   opacity: 0;
+  transition: opacity 0.25s;
   pointer-events: none;
 }
 
@@ -457,6 +483,11 @@ glare white at low opacity so text stays readable */
   z-index: 50;
   cursor: default;
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* when the card is pulled out of the plastic that effect should go away */
+.binder-grid .card.spotlight::before {
+  display: none;
 }
 
 /* in the spotlight, the details and edit boxes appear */
@@ -551,6 +582,108 @@ under the details instead of pinned to corners */
 .search-form input[type="text"]::placeholder {
   color: #5a6b84;
   opacity: 1;
+}
+
+/* auth pages (login / signup): centred card, like the collector apps */
+.auth-page {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #111c33;
+  border: 1px solid #1e4636;
+  border-radius: 12px;
+  padding: 28px 28px 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.auth-logo {
+  width: 200px;
+  height: auto;
+  margin-bottom: 8px;
+}
+
+.auth-card h1 {
+  font-size: 28px;
+  margin: 0 0 4px;
+}
+
+.auth-sub {
+  color: #b8c4d8;
+  margin: 0 0 20px;
+  font-size: 15px;
+}
+
+.auth-card .form-group {
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.auth-card .form-group label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.auth-card .form-control {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+
+.auth-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  background: #f2c14e;
+  color: #0b1220;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.auth-btn:hover {
+  background: #d9a92f;
+}
+
+.auth-links {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.auth-links a {
+  color: #f2c14e;
+}
+
+/* header brand: icon + name, top left */
+.brand a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f5f7ff;
+  text-decoration: none;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
 }
 
 /* narrow screens: 2 pockets across, snug binder,

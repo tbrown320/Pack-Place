@@ -82,11 +82,12 @@ Array.from(reflectiveCards).forEach(function (element) {
     let x = ((event.clientX - rect.left) / rect.width) * 100;
     let y = ((event.clientY - rect.top) / rect.height) * 100;
 
+    // have the light effects follow the mouse just like the spotlight did
+    element.style.setProperty('--mx', x + '%');
+    element.style.setProperty('--my', y + '%');
+
     if (element.classList.contains("spotlight")) {
-      // the glare is only on when card is centered
-      // hand the position to CSS for the glare
-      element.style.setProperty('--mx', x + '%');
-      element.style.setProperty('--my', y + '%');
+      //no tilt effect anymore so just return
       return
     }
 

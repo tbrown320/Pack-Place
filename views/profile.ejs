@@ -6,12 +6,19 @@
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/bootstrap/3.0.2/css/bootstrap.min.css">
   <link rel="stylesheet" href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.min.css">
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap"
+    rel="stylesheet">
 </head>
 
 <body>
   <header>
-    <section>Pack Place</section>
+    <section class="brand">
+      <a href="/profile">
+        <img src="/pack-place-icon.webp" alt="Pack Place" class="brand-icon">
+        <span>Pack Place</span>
+      </a>
+    </section>
     <nav>
       <ul class="nav_bar">
         <li>Home</li>
@@ -105,150 +112,151 @@
       <div class="col-sm-12">
         <h3>Cards</h3>
         <!-- search feature will go right above the cards -->
-         <%# search the while collection by player, company, set, type, or year %>
-         <form method="GET" action="/profile" class="search-form">
-          <input type="text" name="q" placeholder="Search your cards..." value="<%= q %>">
-          <button type="submit">Search</button>
-          <% if (q) { %>
-            <a href="/profile">Clear</a>
-          <% } %>
-         </form>
-        <!-- cards are now in a binder instead of simply displayed overlapping each other -->
-        <div class="binder">
-          <div class="binder-page">
-            <ul class="cards binder-grid">
-              <%# loop through 9 times for each slot %>
-                <% for(let i=0; i < 9; i++) { %>
-                  <!-- is there a card in this pocket -->
-                  <% if (i < pageCards.length) { %>
-                    <!-- the pocket stays in the grid, even in the spotlight -->
-                    <li class="pocket">
-                      <!-- the card moves the data is now here -->
-                      <div class="card reflective" data-id="<%= pageCards[i]._id %>">
-                        <!-- the face: just the photo, nothing else -->
-                        <div class="card-face">
-                          <div class="card-art">
-                            <% if (photos[pageCards[i]._id]) { %>
-                              <img class="card-photo" src="<%= photos[pageCards[i]._id] %>"
-                                alt="<%= pageCards[i].player %> card">
-                              <% } else { %>
-                                <span class="card-art-initial">
-                                  <%= pageCards[i].player.charAt(0) %>
-                                </span>
-                                <% } %>
-                          </div>
-                        </div>
-                        <!-- the info panel: hidden in the pocket, shown below the card in the spotlight -->
-                        <div class="spotlight-info">
-                          <div class="card-top">
-                            <span class="card-top-player">
-                              <%= pageCards[i].player %>
-                            </span>
-                            <span>
-                              <%= pageCards[i].company %>
-                            </span>
-                            <span>
-                              <%= pageCards[i].year %>
-                            </span>
-                          </div>
-                          <div class="card-bottom">
-                            <span>
-                              <%= pageCards[i].set %> - <%= pageCards[i].cardType %>
-                            </span>
-                            <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
-                            <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
-                          </div>
-                          <input type="text" class="newGrade card-detail" placeholder="New grade">
-                          <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
-                          <span><i class="fa fa-times" aria-hidden="true"></i></span>
-                          <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
-                        </div>
-                      </div>
-                    </li>
-                    <%# if no card in the pocket then have an empty sleeve %>
-                      <% } else { %>
-                        <li class="pocket empty">
-                          <span class="empty-label">Empty slot</span>
-                        </li>
-                        <% } %>
-                          <% } %>
-            </ul>
-          </div>
-          <%# only show the turn page buttons is there is more than one page %>
-            <% if (totalPages> 1) { %>
-              <%# go back a page, hide the button on page 1 %>
-                <% if (page> 1) { %>
-                  <a class="page-turn" href="/profile?page=<%= page - 1 %><% if (q) { %>&q=<%= q %><% } %>"">Previous page</a>
-                  <% } %>
-                    <span class="page-turn-label">Page <%= page %> of <%= totalPages %></span>
-                    <%# go forward a page, hide the button on the last page %>
-                      <% if (page < totalPages) { %>
-                        <a class="page-turn" href="/profile?page=<%= page + 1 %><% if (q) { %>&q=<%= q %><% } %>">Next page</a>
-                        <% } %>
+        <%# search the while collection by player, company, set, type, or year %>
+          <form method="GET" action="/profile" class="search-form">
+            <input type="text" name="q" placeholder="Search your cards..." value="<%= q %>">
+            <button type="submit">Search</button>
+            <% if (q) { %>
+              <a href="/profile">Clear</a>
               <% } %>
-        </div>
+          </form>
+          <!-- cards are now in a binder instead of simply displayed overlapping each other -->
+          <div class="binder">
+            <div class="binder-page">
+              <ul class="cards binder-grid">
+                <%# loop through 9 times for each slot %>
+                  <% for(let i=0; i < 9; i++) { %>
+                    <!-- is there a card in this pocket -->
+                    <% if (i < pageCards.length) { %>
+                      <!-- the pocket stays in the grid, even in the spotlight -->
+                      <li class="pocket">
+                        <!-- the card moves the data is now here -->
+                        <div class="card reflective" data-id="<%= pageCards[i]._id %>">
+                          <!-- the face: just the photo, nothing else -->
+                          <div class="card-face">
+                            <div class="card-art">
+                              <% if (photos[pageCards[i]._id]) { %>
+                                <img class="card-photo" src="<%= photos[pageCards[i]._id] %>"
+                                  alt="<%= pageCards[i].player %> card">
+                                <% } else { %>
+                                  <span class="card-art-initial">
+                                    <%= pageCards[i].player.charAt(0) %>
+                                  </span>
+                                  <% } %>
+                            </div>
+                          </div>
+                          <!-- the info panel: hidden in the pocket, shown below the card in the spotlight -->
+                          <div class="spotlight-info">
+                            <div class="card-top">
+                              <span class="card-top-player">
+                                <%= pageCards[i].player %>
+                              </span>
+                              <span>
+                                <%= pageCards[i].company %>
+                              </span>
+                              <span>
+                                <%= pageCards[i].year %>
+                              </span>
+                            </div>
+                            <div class="card-bottom">
+                              <span>
+                                <%= pageCards[i].set %> - <%= pageCards[i].cardType %>
+                              </span>
+                              <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
+                              <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
+                            </div>
+                            <input type="text" class="newGrade card-detail" placeholder="New grade">
+                            <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
+                            <span><i class="fa fa-times" aria-hidden="true"></i></span>
+                            <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
+                          </div>
+                        </div>
+                      </li>
+                      <%# if no card in the pocket then have an empty sleeve %>
+                        <% } else { %>
+                          <li class="pocket empty">
+                            <span class="empty-label">Empty slot</span>
+                          </li>
+                          <% } %>
+                            <% } %>
+              </ul>
+            </div>
+            <%# only show the turn page buttons is there is more than one page %>
+              <% if (totalPages> 1) { %>
+                <%# go back a page, hide the button on page 1 %>
+                  <% if (page> 1) { %>
+                    <a class="page-turn" href="/profile?page=<%= page - 1 %><% if (q) { %>&q=<%= q %><% } %>"">Previous page</a>
+                  <% } %>
+                    <span class=" page-turn-label">Page <%= page %> of <%= totalPages %></span>
+                          <%# go forward a page, hide the button on the last page %>
+                            <% if (page < totalPages) { %>
+                              <a class="page-turn"
+                                href="/profile?page=<%= page + 1 %><% if (q) { %>&q=<%= q %><% } %>">Next page</a>
+                              <% } %>
+                                <% } %>
+          </div>
 
-        <!-- dim layer shown behind a spotlighted card -->
-        <div id="spotlight-backdrop"></div>
+          <!-- dim layer shown behind a spotlighted card -->
+          <div id="spotlight-backdrop"></div>
 
-        <h2>Add an card</h2>
-        <form action="/cards" method="POST" class="card_form">
-          <section class="form_group full">
-            <label for="player">Player</label>
-            <input type="text" name="player" placeholder="Lebron James" required>
-          </section>
-          <section class="form_group">
-            <label for="company">Card company</label>
-            <select name="company" id="company">
-              <option value="Panini">Panini</option>
-              <option value="Topps">Topps</option>
-              <option value="Upper Deck">Upper Deck</option>
-              <option value="Fleer">Fleer</option>
-              <option value="Bowman">Bowman</option>
-              <option value="SkyBox">SkyBox</option>
-              <option value="Leaf">Leaf</option>
-              <option value="Pacific">Pacific</option>
-              <option value="Other">Other</option>
-            </select>
-          </section>
-          <section class="form_group">
-            <label for="cardType">Card type</label>
-            <select name="cardType" id="cardType">
-              <option value="Base">Base</option>
-              <option value="Rookie">Rookie</option>
-              <option value="Autograph">Autograph</option>
-              <option value="Relic">Relic</option>
-              <option value="Insert">Insert</option>
-              <option value="Rookie Patch Autograph">Rookie Patch Autograph</option>
-              <option value="Patch">Patch</option>
-              <option value="Redemption">Redemption</option>
-              <option value="Logoman">Logoman</option>
-              <option value="Printing Plate">Printing Plate</option>
-              <option value="Other">Other</option>
-            </select>
-          </section>
-          <section class="form_group">
-            <label for="year">Year</label>
-            <input type="number" id="year" name="year" placeholder="2023" required>
-          </section>
-          <section class="form_group">
-            <label for="set">Set</label>
-            <input type="text" id="set" name="set" placeholder="ex. Prizm">
-          </section>
-          <!-- <section class="form_group">
+          <h2>Add an card</h2>
+          <form action="/cards" method="POST" class="card_form">
+            <section class="form_group full">
+              <label for="player">Player</label>
+              <input type="text" name="player" placeholder="Lebron James" required>
+            </section>
+            <section class="form_group">
+              <label for="company">Card company</label>
+              <select name="company" id="company">
+                <option value="Panini">Panini</option>
+                <option value="Topps">Topps</option>
+                <option value="Upper Deck">Upper Deck</option>
+                <option value="Fleer">Fleer</option>
+                <option value="Bowman">Bowman</option>
+                <option value="SkyBox">SkyBox</option>
+                <option value="Leaf">Leaf</option>
+                <option value="Pacific">Pacific</option>
+                <option value="Other">Other</option>
+              </select>
+            </section>
+            <section class="form_group">
+              <label for="cardType">Card type</label>
+              <select name="cardType" id="cardType">
+                <option value="Base">Base</option>
+                <option value="Rookie">Rookie</option>
+                <option value="Autograph">Autograph</option>
+                <option value="Relic">Relic</option>
+                <option value="Insert">Insert</option>
+                <option value="Rookie Patch Autograph">Rookie Patch Autograph</option>
+                <option value="Patch">Patch</option>
+                <option value="Redemption">Redemption</option>
+                <option value="Logoman">Logoman</option>
+                <option value="Printing Plate">Printing Plate</option>
+                <option value="Other">Other</option>
+              </select>
+            </section>
+            <section class="form_group">
+              <label for="year">Year</label>
+              <input type="number" id="year" name="year" placeholder="2023" required>
+            </section>
+            <section class="form_group">
+              <label for="set">Set</label>
+              <input type="text" id="set" name="set" placeholder="ex. Prizm">
+            </section>
+            <!-- <section class="form_group">
             <label for="parallel">Parallel</label>
             <input type="text" id="parallel" name="parallel" placeholder="ex. Silver Prizm" required>
           </section> -->
-          <section class="form_group">
-            <label for="grade">Grade</label>
-            <input type="text" id="grade" name="grade" placeholder="PSA 10, BGS 9.5, or Ungraded">
-          </section>
-          <section class="form_group">
-            <label for="pricePaid">Price Paid ($)</label>
-            <input type="number" id="pricePaid" name="pricePaid" placeholder="0.00" step="0.01">
-          </section>
-          <button type="submit">Submit</button>
-        </form>
+            <section class="form_group">
+              <label for="grade">Grade</label>
+              <input type="text" id="grade" name="grade" placeholder="PSA 10, BGS 9.5, or Ungraded">
+            </section>
+            <section class="form_group">
+              <label for="pricePaid">Price Paid ($)</label>
+              <input type="number" id="pricePaid" name="pricePaid" placeholder="0.00" step="0.01">
+            </section>
+            <button type="submit">Submit</button>
+          </form>
       </div>
     </div>
 
