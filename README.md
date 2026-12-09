@@ -8,11 +8,14 @@ Built as a fellowship demo day project.
 
 ## Features
 
-- **User accounts** — sign up, log in, and log out with Passport local auth. Each user only sees their own cards.
-- **Add a card** — player, card company (Panini, Topps, Upper Deck, Bowman, Other), card type (Base, Rookie, Autograph, Relic, Insert), year, set, parallel, grade, and price paid.
-- **Collection dashboard** — card count and total value, computed from what you paid for each card.
-- **Deck display** — cards stack and overlap like a deck. Hover any card to pull it out and see its full details.
-- **Delete** — remove a card from your collection with the x on the card.
+- **User accounts** - sign up, log in, and log out with Passport local auth.
+  Each user only sees their own cards.
+- **Add a card** - player, company (Panini, Topps, Upper Deck, Fleer, Bowman, SkyBox, Leaf, Pacific, Other), type (Base Rookie, Autograph, Relic, Insert, and more), year, set, grade, and price paid.
+- **Virtual binder** - cards sit in 9-pocket pages. Click a card to spotlight it, edit its grade or price, or delete it.
+- **Search** - find cards by player, company, set, type, or year.
+- **Real card photos** - fetched from SportsCardsPro and cached for a day.
+- **Ticker** - your Top 5 cards by price paid, plus the Top 3 market prices per company (Fleer, Topps, Panini) from a 9-card watchlist.
+- **Collection dashboard** - card count and total value.
 
 ## Tech stack
 

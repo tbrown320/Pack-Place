@@ -93,27 +93,47 @@ function pickPrice(row, gradeText) {
 }
 
 
-function fetchAndSaveCards(item, done) {
-  fetch('https://api.reefapi.com/sportscardspro/v1/search', {
+// every call to the card API goes through here.
+// gives up after 5 seconds so a slow or down API can never freeze a page,
+// and never throws: on any problem it resolves to null
+// if the API just failed, skip it for 2 minutes so pages stay fast while it's down
+let apiDownUntil = 0
+
+function searchCardApi(body) {
+  if (typeof fetch !== 'function' || !process.env.REEF_API_KEY || Date.now() < apiDownUntil) {
+    return Promise.resolve(null);
+  }
+  return fetch('https://api.reefapi.com/sportscardspro/v1/search', {
     method: 'POST',
     headers: {
       'x-api-key': process.env.REEF_API_KEY,
       'content-type': 'application/json'
     },
-    body: JSON.stringify({
-      query: item.query,
-      sport: 'basketball-cards',
-      exclude_variants: true
-    })
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000)
   })
     .then(function (res) {
       return res.json();
     })
+    .catch(function (err) {
+      console.log('card API call failed:', err.message);
+      apiDownUntil = Date.now() + 2 * 60 * 1000;
+      return null;
+    })
+}
+
+function fetchAndSaveCards(item, done) {
+  searchCardApi({
+    query: item.query,
+    sport: 'basketball-cards',
+    exclude_variants: true
+  })
     .then(function (result) {
       // the API returns data as an object with a rows list inside it,
       // not a list itself — so take the first row from rows
-      let rows = result.data.rows || result.data;
-      if (!result.ok || !rows || rows.length === 0) {
+      let data = result && result.data;
+      let rows = data && (data.rows || data);
+      if (!result || !result.ok || !Array.isArray(rows) || rows.length === 0) {
         console.log('no market price for:', item.query)
         return done()
       }
@@ -154,25 +174,22 @@ function fetchAndSaveCards(item, done) {
 
 //function to lookup photos for each card or null when there is no match/photo
 function fetchPhotoForCard(card) {
-  let query = card.player + ' ' + card.year + ' ' + card.set;
-  return fetch('https://api.reefapi.com/sportscardspro/v1/search', {
-    method: 'POST',
-    headers: {
-      'x-api-key': process.env.REEF_API_KEY,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      query: query,
-      sport: 'basketball-cards'
-    })
-  }).then(function (response) {
-    return response.json()
+  // buildQuery skips blank parts, so a card with no set doesn't search for "undefined"
+  let query = buildQuery(card);
+  return searchCardApi({
+    query: query,
+    sport: 'basketball-cards'
   }).then(function (result) {
     // if no rows or first row has no image: no photo will be displayed
-    if (!result.ok || !result.data.rows || result.data.rows.length === 0) {
+    // undefined = the API couldn't be reached (try again later), null = no photo for this card
+    if (!result) {
+      return undefined
+    }
+    let rows = result.data && result.data.rows;
+    if (!result.ok || !Array.isArray(rows) || rows.length === 0 || !rows[0]) {
       return null
     }
-    return result.data.rows[0].image || null
+    return rows[0].image || null
   }).catch(function (err) {
     // if the API fails, log it, return null and fall back to the card template
     console.log('photo lookup failed for', card.player, err.message)
@@ -186,9 +203,12 @@ function photoKey(card) {
 }
 
 // function to refresh the watchlist, one card at. atime
+let refreshRunning = false
+
 function refreshWatchlist(index) {
   if (index >= watchlist.length) {
     console.log('market refresh done')
+    refreshRunning = false
     return
   }
   fetchAndSaveCards(watchlist[index], function () {
@@ -198,6 +218,8 @@ function refreshWatchlist(index) {
 
 //function for daily run, refresh only if the newest price fetched is more than 24 hours old (or none there)
 function refreshIfOld() {
+  // only one refresh at a time, even if the page is reloaded many times
+  if (refreshRunning) { return; }
   MarketPrice.findOne({})
     .sort({ fetchedAt: -1 })
     .exec(function (err, newest) {
@@ -206,10 +228,24 @@ function refreshIfOld() {
         return;
       }
       let oneDay = 24 * 60 * 60 * 1000;
-      if (!newest || (new Date() - newest.fetchedAt) > oneDay) {
+      if (refreshRunning) { return; }
+      if (!newest || !newest.fetchedAt || (new Date() - newest.fetchedAt) > oneDay) {
+        refreshRunning = true;
         refreshWatchlist(0);
       }
     })
+}
+
+// turn any value into a safe number (blank or junk becomes 0)
+function toNumber(value) {
+  let n = Number(value);
+  return isFinite(n) ? n : 0;
+}
+
+// a card id from the page must be a real Mongo id, or ObjectId() throws
+function toCardId(id) {
+  if (typeof id !== 'string' || !ObjectId.isValid(id)) { return null; }
+  return new ObjectId(id);
 }
 
 
@@ -232,7 +268,18 @@ module.exports = function (app, passport, db) {
     console.log('filtering by user:', req.user._id)
     //get the array of your own card collection in order of when you got it
     db.collection('cards').find({ userId: req.user._id }).sort({ _id: -1 }).toArray((err, cards) => {
-      if (err) return console.log(err)
+      if (err) {
+        // answer the browser instead of leaving the page loading forever
+        console.log(err)
+        return res.status(500).send('Something went wrong loading your collection. Please refresh.')
+      }
+      cards = cards || []
+      // clean up older cards saved with a blank or bad price so totals never show NaN
+      cards.forEach(function (c) {
+        c.pricePaid = toNumber(c.pricePaid)
+        c.player = c.player ? String(c.player) : 'Unknown player'
+        if (!isFinite(Number(c.year)) || c.year === null) { c.year = '' }
+      });
       //get the total value of your collection
       let totalValue = 0
       cards.forEach(function (c) {
@@ -263,8 +310,12 @@ module.exports = function (app, passport, db) {
 
       // binder should have 9 slots per page then move on to another page. comes from the web address (profile?page=2)
       //if no page number then start at 1
-      let page = Number(req.query.page) || 1
       let perPage = 9
+      // math for number of pages. determined by number of cards owned
+      let totalPages = Math.ceil(searchedCards.length / perPage)
+      // keep the page number a whole number between 1 and the last page (?page=-3 or ?page=99 can't break it)
+      let page = Math.floor(Number(req.query.page)) || 1
+      page = Math.max(1, Math.min(page, Math.max(totalPages, 1)))
       let start = (page - 1) * perPage
       // take 9 cards out of the entire list for the first page
 
@@ -273,24 +324,28 @@ module.exports = function (app, passport, db) {
 
 
       let pageCards = searchedCards.slice(start, start + perPage)
-      // math for number of pages. determined by number of cards owned
-      let totalPages = Math.ceil(searchedCards.length / perPage)
 
 
+      // only the 9 cards on this binder page are shown, so only look up their photos
       let photos = {}
-      let photoJobs = cards.map(function (card) {
+      let oneDay = 24 * 60 * 60 * 1000
+      let photoJobs = pageCards.map(function (card) {
         return CardPhoto.findOne({ cardKey: photoKey(card) }).then(function (stored) {
-          let oneDay = 24 * 60 * 60 * 1000
-          if (stored && stored.imageUrl && (Date.now() - stored.fetchedAt.getTime() < oneDay)) {
-            photos[card._id] = stored.imageUrl
+          let fresh = stored && stored.fetchedAt && (Date.now() - new Date(stored.fetchedAt).getTime() < oneDay)
+          if (fresh) {
+            // a fresh empty imageUrl means "we checked today, no photo": don't ask the API again
+            if (stored.imageUrl) { photos[card._id] = stored.imageUrl }
             return
           }
           // if no photo or an old one: fetch it an save for the future
           return fetchPhotoForCard(card).then(function (imageUrl) {
-            if (!imageUrl) {
+            if (imageUrl === undefined) {
+              // API was down: don't save anything, try again on a later visit
               return
             }
-            photos[card._id] = imageUrl;
+            if (imageUrl) {
+              photos[card._id] = imageUrl;
+            }
             return CardPhoto.findOneAndUpdate(
               { cardKey: photoKey(card) },
               {
@@ -298,7 +353,7 @@ module.exports = function (app, passport, db) {
                 player: card.player,
                 year: card.year,
                 set: card.set,
-                imageUrl: imageUrl,
+                imageUrl: imageUrl || '',
                 fetchedAt: new Date()
               },
               {
@@ -306,22 +361,26 @@ module.exports = function (app, passport, db) {
                 new: true
               }
             )
-          }).catch(function (err) {
-            console.log('photo save failed:', err.message)
           })
+        }).catch(function (err) {
+          // one card's photo failing should never break the whole page
+          console.log('photo lookup failed:', err.message)
         })
       })
-      Promise.all(photoJobs).then(function () {
+      // never wait more than 6 seconds for photos: show the page with whatever is ready
+      let photoWait = new Promise(function (resolve) { setTimeout(resolve, 6000) })
+      Promise.race([Promise.all(photoJobs), photoWait]).then(function () {
         // the photos map is ready: pass it to the page with the rest
         //read the cached prices, group by company, take the top 3 then render the page
         MarketPrice.find({}).exec(function (err, market) {
-          if (err) {
+          if (err || !market) {
             market = []
           }
           let marketByCompany = {};
           ['Fleer', 'Topps', 'Panini'].forEach(function (company) {
             marketByCompany[company] = topForCompany(market, company, 3)
           })
+          // render with a callback so a template error shows a message instead of crashing the server
           res.render('profile.ejs', {
             user: req.user,
             cards: cards,
@@ -331,8 +390,14 @@ module.exports = function (app, passport, db) {
             pageCards: pageCards,
             page: page,
             totalPages: totalPages,
-            photos: photos,
-            q: req.query.q || ""
+            photos: Object.assign({}, photos),
+            q: String(req.query.q || "")
+          }, function (renderErr, html) {
+            if (renderErr) {
+              console.log('profile render failed:', renderErr.message)
+              return res.status(500).send('Something went wrong loading your collection. Please refresh.')
+            }
+            res.send(html)
           })
         })
       }).catch(function (err) {
@@ -342,8 +407,9 @@ module.exports = function (app, passport, db) {
 
       //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
       function topForCompany(list, company, howMany) {
+        // skip any saved price that isn't a real number so the ticker never shows $NaN
         let companyCards = list.filter(function (m) {
-          return m.company === company
+          return m && m.company === company && isFinite(Number(m.marketPrice)) && m.marketPrice !== null
         })
         companyCards.sort(function (a, b) {
           return (b.marketPrice || 0) - (a.marketPrice || 0)
@@ -367,46 +433,63 @@ module.exports = function (app, passport, db) {
 
   // card routes ===============================================================
   // to add a card to the collection
-  app.post('/cards', (req, res) => {
+  app.post('/cards', isLoggedIn, (req, res) => {
+    // trim text fields and turn blank/bad numbers into safe values before saving
+    let text = function (value) { return value == null ? '' : String(value).trim() }
+    let player = text(req.body.player)
+    if (!player) {
+      return res.redirect('/profile')
+    }
     db.collection('cards').insertOne({
-      player: req.body.player,
-      company: req.body.company,
-      cardType: req.body.cardType,
-      year: Number(req.body.year),
-      set: req.body.set,
-      parallel: req.body.parallel,
-      grade: req.body.grade,
-      pricePaid: Number(req.body.pricePaid),
+      player: player,
+      company: text(req.body.company),
+      cardType: text(req.body.cardType),
+      year: toNumber(req.body.year) || null,
+      set: text(req.body.set),
+      parallel: text(req.body.parallel),
+      grade: text(req.body.grade),
+      pricePaid: toNumber(req.body.pricePaid),
       userId: req.user._id
     }, (err, result) => {
-      if (err) return console.log(err)
+      if (err) {
+        console.log(err)
+        return res.status(500).send('Could not save that card. Please go back and try again.')
+      }
       console.log('saved to database')
       res.redirect('/profile')
     })
   })
 
 
-  app.delete('/cards', (req, res) => {
+  app.delete('/cards', isLoggedIn, (req, res) => {
+    let cardId = toCardId(req.body.id)
+    if (!cardId) {
+      return res.status(400).send('That card could not be found.')
+    }
     db.collection('cards').findOneAndDelete(
       {
         //delete by objectId to get rid of specific 
-        _id: ObjectId(req.body.id),
+        _id: cardId,
         userId: req.user._id
       }, (err, result) => {
-        if (err) return res.send(err)
+        if (err) return res.status(500).send('Could not delete that card.')
         res.send('Card sold/deleted!')
       })
   })
 
-  app.put('/cards', (req, res) => {
+  app.put('/cards', isLoggedIn, (req, res) => {
+    let cardId = toCardId(req.body.id)
+    if (!cardId) {
+      return res.status(400).send('That card could not be found.')
+    }
     // only update the entries the user actually sent
     let updates = {}
     //if there is a new grade on the card replace it with that new grade
     if (req.body.grade) {
-      updates.grade = req.body.grade
+      updates.grade = String(req.body.grade).trim()
     }
-    // same with the price
-    if (req.body.price) {
+    // same with the price (ignore anything that isn't a real number)
+    if (req.body.price !== undefined && req.body.price !== '' && isFinite(Number(req.body.price))) {
       updates.pricePaid = Number(req.body.price)
     }
     // if no updates then keep things the same
@@ -415,13 +498,13 @@ module.exports = function (app, passport, db) {
     }
     db.collection('cards').findOneAndUpdate(
       {
-        _id: ObjectId(req.body.id),
+        _id: cardId,
         userId: req.user._id
       },
       {
         $set: updates
       }, (err, result) => {
-        if (err) return res.send(err)
+        if (err) return res.status(500).send('Could not update that card.')
         res.send('Card updated!')
       }
     )
@@ -457,6 +540,14 @@ module.exports = function (app, passport, db) {
     failureRedirect: '/signup', // redirect back to the signup page if there is an error
     failureFlash: true // allow flash messages
   }));
+
+  // last safety net: any error a route didn't handle shows a friendly message
+  // instead of a stack trace, and the server keeps running
+  app.use(function (err, req, res, next) {
+    console.log('request failed:', req.method, req.url, err && err.message)
+    if (res.headersSent) { return next(err) }
+    res.status(500).send('Something went wrong. Please go back and try again.')
+  });
 
 };
 

@@ -3,38 +3,16 @@ const discard = document.getElementsByClassName("fa-times");
 const binderCards = document.getElementsByClassName("card");
 const backdrop = document.getElementById("spotlight-backdrop");
 
-// Array.from(pencils).forEach(function (element) {
-//   element.addEventListener('click', function () {
-//     const id = this.parentNode.parentNode.dataset.id
-//     const grade = this.parentNode.parentNode.querySelector('.newGrade').value
-//     if (!grade) {
-//       return alert('Type a new grade in the box before adding.')
-//     }
-//     fetch('assignments', {
-//       method: 'put',
-//       headers: { 'Content-Type': 'application/json' },
-//       body: JSON.stringify({
-//         'id': id,
-//         'grade': grade
-//       })
-//     })
-//       .then(response => {
-//         if (response.ok) return response.json()
-//       })
-//       .then(data => {
-//         console.log(data)
-//         window.location.reload(true)
-//       })
-//   });
-// });
-
 //event listener for edit card tool
 Array.from(pencils).forEach(function (element) {
   element.addEventListener('click', function () {
     const card = this.closest('.card')
+    if (!card) return
     const id = card.dataset.id
-    const grade = card.querySelector('.newGrade').value
-    const price = card.querySelector('.newPrice').value
+    const gradeBox = card.querySelector('.newGrade')
+    const priceBox = card.querySelector('.newPrice')
+    const grade = gradeBox ? gradeBox.value : ''
+    const price = priceBox ? priceBox.value : ''
     //if no grade or price when tell user to type them in
     if (!grade && !price) {
       return alert('Type a new grade or new price to edit the card.')
@@ -50,14 +28,26 @@ Array.from(pencils).forEach(function (element) {
         'price': price
       })
     }).then(function (response) {
+      if (!response.ok) {
+        return response.text().then(function (msg) {
+          alert(msg || 'That did not save. Please try again.')
+        })
+      }
       window.location.reload()
+    }).catch(function () {
+      alert('Could not reach the server. Check your connection and try again.')
     })
   });
 });
 
 Array.from(discard).forEach(function (element) {
   element.addEventListener('click', function () {
-    const id = this.closest('.card').dataset.id
+    if (!confirm('Delete this card from your collection?')) {
+      return
+    }
+    const card = this.closest('.card')
+    if (!card) return
+    const id = card.dataset.id
     fetch('cards', {
       method: 'delete',
       headers: {
@@ -67,7 +57,14 @@ Array.from(discard).forEach(function (element) {
         'id': id
       })
     }).then(function (response) {
+      if (!response.ok) {
+        return response.text().then(function (msg) {
+          alert(msg || 'That did not delete. Please try again.')
+        })
+      }
       window.location.reload()
+    }).catch(function () {
+      alert('Could not reach the server. Check your connection and try again.')
     })
   });
 });
@@ -90,14 +87,6 @@ Array.from(reflectiveCards).forEach(function (element) {
       //no tilt effect anymore so just return
       return
     }
-
-
-    // // tilt a little toward the cursor (max about 6 degrees)
-    // let tiltX = ((y - 50) / 50) * -6;
-    // let tiltY = ((x - 50) / 50) * 6;
-    // element.style.transform =
-    //   'perspective(700px) rotateX(' + tiltX + 'deg) ' +
-    //   'rotateY(' + tiltY + 'deg)';
   });
 
   // put the card back flat when the mouse leaves
@@ -121,7 +110,7 @@ Array.from(binderCards).forEach(function (element) {
     //clicking a card that is already selected puts it back
     if (element.classList.contains("spotlight")) {
       element.classList.remove("spotlight")
-      backdrop.classList.remove("show")
+      if (backdrop) backdrop.classList.remove("show")
       return
     }
     // only one card can be center stage at a time
@@ -129,12 +118,12 @@ Array.from(binderCards).forEach(function (element) {
       other.classList.remove("spotlight")
     })
     element.classList.add("spotlight")
-    backdrop.classList.add("show")
+    if (backdrop) backdrop.classList.add("show")
   })
 })
 
 // clicking around the card puts it back in its slot
-backdrop.addEventListener('click', function () {
+if (backdrop) backdrop.addEventListener('click', function () {
   Array.from(binderCards).forEach(function (element) {
     element.classList.remove("spotlight")
   })
@@ -147,6 +136,6 @@ document.addEventListener('keydown', function (event) {
     Array.from(binderCards).forEach(function (element) {
       element.classList.remove("spotlight")
     })
-    backdrop.classList.remove("show")
+    if (backdrop) backdrop.classList.remove("show")
   }
 })

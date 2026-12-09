@@ -23,7 +23,9 @@ module.exports = function (passport) {
     // used to deserialize the user
     passport.deserializeUser(function (id, done) {
         User.findById(id, function (err, user) {
-            done(err, user);
+            // a bad or stale session id just logs the user out instead of erroring
+            if (err) return done(null, false);
+            done(null, user || false);
         });
     });
 
@@ -43,6 +45,7 @@ module.exports = function (passport) {
 
             // find a user whose email is the same as the forms email
             // we are checking to see if the user trying to login already exists
+            email = String(email || '').toLowerCase()
             User.findOne({ 'local.email': email }, function (err, user) {
                 // if there are any errors, return the error
                 if (err)
@@ -89,6 +92,7 @@ module.exports = function (passport) {
 
             // find a user whose email is the same as the forms email
             // we are checking to see if the user trying to login already exists
+            email = String(email || '').toLowerCase()
             User.findOne({ 'local.email': email }, function (err, user) {
                 // if there are any errors, return the error before anything else
                 if (err)

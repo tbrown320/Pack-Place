@@ -13,10 +13,7 @@ h3,
 .ticker-company {
   font-family: "Space Grotesk", sans-serif;
 }
-/* everything else */
-body {
-  font-family: "Inter", sans-serif;
-}
+
 /* prices and stats */
 .ticker-price,
 .card-detail {
@@ -24,7 +21,7 @@ body {
 }
 
 body {
-  padding-top: 80px;
+  font-family: "Inter", sans-serif;
   word-wrap: break-word;
   background-color: #0b1220;
   color: #f5f7ff;
@@ -52,6 +49,8 @@ header {
   text-decoration: none;
   list-style: none;
   gap: 50px;
+  align-items: center;
+  margin: 0;
 }
 
 .nav_bar li {
@@ -120,7 +119,7 @@ header {
   font-family: inherit;
   padding: 10px 12px;
   border: 1px solid #1e4636;
-  border-radius: #111c33;
+  border-radius: 8px;
   color: #f5f7ff;
   box-sizing: border-box;
 }

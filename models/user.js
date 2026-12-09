@@ -37,6 +37,8 @@ userSchema.methods.generateHash = function (password) {
 
 // checking if password is valid
 userSchema.methods.validPassword = function (password) {
+    // compareSync throws if either value is missing, which could crash the server
+    if (!password || !this.local || !this.local.password) return false;
     return bcrypt.compareSync(password, this.local.password);
 };
 
