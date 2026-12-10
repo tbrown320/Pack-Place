@@ -63,6 +63,7 @@ header {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   max-width: 520px;
+  margin: 0 auto;
   padding: 20px;
   background: #111c33;
   border-radius: 12px;
@@ -72,6 +73,10 @@ header {
 /* player stretches across both columns */
 .card_form .full {
   grid-column: span 2;
+}
+
+.add-title {
+  text-align: center;
 }
 
 .form_group label {
@@ -510,6 +515,23 @@ under the details instead of pinned to corners */
   font-size: 20px;
   margin: 10px 12px 2px 0;
   cursor: pointer;
+}
+
+/* stats for the cards, in spotlight under info panel */
+.card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px;
+  border-top: 1px solid #1e4636;
+  font-size: 14px;
+}
+
+.card-stats-title {
+  width: 100%;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: bold;
+  color: #f2c14e;
 }
 
 /* the dim layer behind a spotlighted card */

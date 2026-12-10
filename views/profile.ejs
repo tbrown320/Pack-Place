@@ -164,10 +164,26 @@
                               <span class="card-detail">Grade: <%= pageCards[i].grade %></span>
                               <span class="card-detail">Price Paid: $<%= pageCards[i].pricePaid %></span>
                             </div>
-                            <input type="text" class="newGrade card-detail" placeholder="New grade">
-                            <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
-                            <span><i class="fa fa-times" aria-hidden="true"></i></span>
-                            <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
+                            <% if (stats[pageCards[i]._id]) { %>
+                              <div class="card-stats">
+                                <span class="card-stats-title">
+                                  <%= pageCards[i].year %>-<%= String(Number(pageCards[i].year) + 1).slice(2) %> season
+                                </span>
+                                <span><%= stats[pageCards[i]._id].pts %> PTS</span>
+                                <span><%= stats[pageCards[i]._id].reb %> REB</span>
+                                <span><%= stats[pageCards[i]._id].ast %> AST</span>
+                                <span><%= stats[pageCards[i]._id].stl %> STL</span>
+                                <span><%= stats[pageCards[i]._id].blk %> BLK</span>
+                                <span><%= stats[pageCards[i]._id].fgPct %> FG%</span>
+                                <span><%= (stats[pageCards[i]._id].fg3Pct * 100).toFixed(1) %> 3PT%</span>
+                                <span><%= (stats[pageCards[i]._id].ftPct * 100).toFixed(1) %> FT%</span>
+                                <span><%= stats[pageCards[i]._id].games %> GP</span>
+                              </div>
+                              <% } %>
+                              <input type="text" class="newGrade card-detail" placeholder="New grade">
+                              <input type="number" class="newPrice card-detail" placeholder="New price" step="0.01">
+                              <span><i class="fa fa-times" aria-hidden="true"></i></span>
+                              <span><i class="fa fa-pencil" aria-hidden="true"></i></span>
                           </div>
                         </div>
                       </li>
@@ -201,7 +217,7 @@
           <!-- dim layer shown behind a spotlighted card -->
           <div id="spotlight-backdrop"></div>
 
-          <h2>Add an card</h2>
+          <h2 class="add-title">Add an card</h2>
           <form action="/cards" method="POST" class="card_form">
             <section class="form_group full">
               <label for="player">Player</label>

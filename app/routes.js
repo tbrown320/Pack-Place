@@ -1,6 +1,7 @@
 const ObjectId = require('mongodb').ObjectId
 const CardPhoto = require('../models/CardPhoto');
-const MarketPrice = require('../models/MarketPrice')
+const MarketPrice = require('../models/MarketPrice');
+const PlayerStat = require('../models/PlayerStat');
 
 
 //market watchlist, cards you will be focusing on tracking their price.
@@ -197,6 +198,106 @@ function fetchPhotoForCard(card) {
   })
 }
 
+let balldontlieDownUntil = 0
+
+function balldontlie(path) {
+  if (!process.env.BALLDONTLIE_API_KEY || Date.now() < balldontlieDownUntil) {
+    return Promise.resolve(null)
+  }
+  return fetch('https://api.balldontlie.io/nba/v1' + path, {
+    headers: {
+      'Authorization': process.env.BALLDONTLIE_API_KEY
+    },
+    signal: AbortSignal.timeout(5000)
+  })
+    .then(function (res) {
+      return res.json()
+    })
+    .catch(function (err) {
+      console.log('balldontlie call failed:', err.message)
+      balldontlieDownUntil = Date.now() + 2 * 60 * 1000
+      return null
+    })
+}
+
+// how to find a player name, some players have the same name so we take the first match
+function findPlayerId(player) {
+  // search by last name
+  let parts = String(player || '').trim().split(' ')
+  let lastName = parts[parts.length - 1]
+  return balldontlie('/players?search=' + encodeURIComponent(lastName))
+    .then(function (result) {
+      if (!result || !result.data) {
+        return null
+      }
+      let wanted = String(player || '').toLowerCase().trim()
+      let found = null
+      result.data.forEach(function (p) {
+        let full = (p.first_name + ' ' + p.last_name).toLowerCase()
+        if (full === wanted) {
+          found = p.id
+        }
+      })
+      return found
+    })
+}
+
+// function to get season stats for a card. returns stats or null when there are no stats
+function fetchStatsForCard(card) {
+  let player = card.player
+  let year = Number(card.year)
+  if (!player || !year) {
+    return Promise.resolve(null)
+  }
+  let key = (player + '|' + year).toLowerCase()
+  return PlayerStat.findOne({ playerKey: key }).then(function (stored) {
+    if (stored && stored.pts !== undefined) {
+      return stored
+    }
+    return findPlayerId(player).then(function (playerId) {
+      if (!playerId) {
+        return null
+      }
+      let path = '/season_averages/general?season=' + year + '&season_type=regular&type=base&player_ids[]=' + playerId
+      return balldontlie(path).then(function (result) {
+        let row = result && result.data && result.data[0]
+        if (!row || !row.stats) {
+          return null
+        }
+        //stats are housed under row.stats, and games are called gp
+        let s = row.stats
+        return PlayerStat.findOneAndUpdate(
+          { playerKey: key },
+          {
+            playerKey: key,
+            player: player,
+            playerId: playerId,
+            year: year,
+            pts: s.pts,
+            reb: s.reb,
+            ast: s.ast,
+            stl: s.stl,
+            blk: s.blk,
+            fgPct: s.fg_pct,
+            fg3Pct: s.fg3_pct,
+            ftPct: s.ft_pct,
+            games: s.gp,
+            fetchedAt: new Date()
+          },
+          {
+            upsert: true,
+            new: true
+          }
+        )
+      })
+    })
+  }).catch(function (err) {
+    console.log('stat lookup failed for', player, err.message)
+    return null
+  })
+}
+
+
 //photo key: the same shape as CardPhoto's cardKey, lowercase
 function photoKey(card) {
   return (card.player + '|' + card.year + '|' + card.set).toLowerCase()
@@ -367,9 +468,21 @@ module.exports = function (app, passport, db) {
           console.log('photo lookup failed:', err.message)
         })
       })
+
+      // only the 9 cards on the page need stats not the whole collection right away
+      let stats = {}
+      let statJobs = pageCards.map(function (card) {
+        return fetchStatsForCard(card).then(function (line) {
+          if (line) {
+            stats[card._id] = line
+          }
+        })
+      })
+
+
       // never wait more than 6 seconds for photos: show the page with whatever is ready
       let photoWait = new Promise(function (resolve) { setTimeout(resolve, 6000) })
-      Promise.race([Promise.all(photoJobs), photoWait]).then(function () {
+      Promise.race([Promise.all(photoJobs.concat(statJobs)), photoWait]).then(function () {
         // the photos map is ready: pass it to the page with the rest
         //read the cached prices, group by company, take the top 3 then render the page
         MarketPrice.find({}).exec(function (err, market) {
@@ -391,7 +504,8 @@ module.exports = function (app, passport, db) {
             page: page,
             totalPages: totalPages,
             photos: Object.assign({}, photos),
-            q: String(req.query.q || "")
+            stats: Object.assign({}, stats),
+            q: String(req.query.q || ""),
           }, function (renderErr, html) {
             if (renderErr) {
               console.log('profile render failed:', renderErr.message)
@@ -404,6 +518,8 @@ module.exports = function (app, passport, db) {
         console.log('profile failed:', err.message)
         res.status(500).send('Something went wrong loading your collection. Please refresh.')
       })
+
+
 
       //same idea as top 5 for users but by company (Topps, Panini, etc). filter to one company, sort by price then take the top 3
       function topForCompany(list, company, howMany) {
